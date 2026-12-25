@@ -1,4 +1,4 @@
-# DI.FM for Kodi — v1.0.2
+# DI.FM for Kodi — v1.0.2.1
 
 Unofficial community DI.FM / AudioAddict music add-on for Kodi.
 
@@ -96,6 +96,17 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.2.1
+
+Sign-in fix and alignment with the Kodi add-on rules.
+
+- Fixes sign-in failing with "HTTP Basic: Access denied" (HTTP 401): the
+  AudioAddict API rejected the client credentials sent with the login request.
+- String IDs moved to the 30000 range reserved for plugins.
+- Logging at debug level only.
+- Entry points reduced to thin stubs; logic lives in `resources/lib`.
+- Add-on moved to the repository root, LF line endings enforced.
 
 ### 1.0.2
 

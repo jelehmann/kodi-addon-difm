@@ -38,10 +38,12 @@ class AudioAddictClient:
     NETWORK = "di"
     DOMAIN = "di.fm"
 
-    # Credentials used by AudioAddict's own public-facing stream clients.
-    # This is not the user's account credential.
-    BASIC_USER = "streams"
-    BASIC_PASSWORD = "diradio"
+    # Client credentials required as HTTP Basic auth by the member_sessions
+    # endpoint. This is not the user's account credential. The API answers
+    # "HTTP Basic: Access denied" (401) to the former "streams" pair before
+    # it even looks at the member's email/password.
+    BASIC_USER = "ephemeron"
+    BASIC_PASSWORD = "dayeiph0ne@pp"
 
     QUALITY_MAP = {
         "Medium": "premium_medium",  # AAC-HE 64 kb/s
