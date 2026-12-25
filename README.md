@@ -1,4 +1,4 @@
-# DI.FM for Kodi — v1.0.2.1
+# DI.FM for Kodi — v1.0.2.3
 
 Unofficial community DI.FM / AudioAddict music add-on for Kodi.
 
@@ -14,7 +14,9 @@ native player:
 - Premium stream quality selection
 - multiple stream-server fallback
 - dynamic title, artist and track-cover updates
-- channel artwork exposed as Kodi fanart
+- channel artwork exposed as Kodi fanart; during playback the fullscreen
+  background shows the current track cover, centred between colour
+  gradients derived from the cover
 - English and French localisation
 - no custom player UI
 
@@ -39,6 +41,13 @@ the add-on does not maintain a local channel catalogue cache.
 `resources/lib/client.py`
 : AudioAddict network client. Handles authentication/session renewal, channel
   metadata, favourites and Premium PLS stream resolution.
+
+`resources/lib/artwork.py`
+: Builds the fullscreen background: downloads the square track cover and
+  composes a screen-sized image with the untouched cover in the centre and,
+  on both sides, an abstract gradient derived from the cover's edge colours
+  (five vertical zones per side, analysed in OKLab; Pillow). Results are
+  cached in the add-on profile. Tunable values live in `CONFIG`.
 
 `resources/lib/helpers.py`
 : Image URL normalisation and Kodi `ListItem` helpers.
@@ -96,6 +105,19 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.2.3
+
+- The fullscreen music background now shows the current track cover instead
+  of the channel artwork. Because skins scale fanart to fill the screen, the
+  add-on composes a screen-sized image: the square cover centred and
+  unmodified, with the side areas filled by a soft multi-stop gradient
+  generated from the cover (representative colours of five vertical zones at
+  each edge, slightly darkened and desaturated, dithered against banding).
+  Channel artwork is used only when a track has no cover.
+- New dependency: `script.module.pil` (Pillow).
+- Transitions between covers are drawn by the skin; the add-on cannot set
+  their duration.
 
 ### 1.0.2.1
 

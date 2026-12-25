@@ -8,6 +8,7 @@ import xbmc
 import xbmcgui
 from urllib.parse import urlsplit, urlunsplit
 
+from resources.lib.artwork import cover_fanart
 from resources.lib.client import AudioAddictClient, AudioAddictError
 from resources.lib.helpers import image_url
 from resources.lib.state import load_state, update_state_if_current
@@ -116,11 +117,19 @@ def update_linear_metadata(client, player, state):
     if thumb or state.get("channel_art"):
         art["thumb"] = thumb or state.get("channel_art")
         art["icon"] = thumb or state.get("channel_art")
-    if state.get("channel_fanart") or state.get("channel_art"):
-        art["fanart"] = (
-            state.get("channel_fanart")
-            or state.get("channel_art")
-        )
+    # Skins draw the fullscreen music background from the "fanart" slot and
+    # scale it to fill the screen. Use a locally composed screen-sized image
+    # with the square cover centred between colour gradients derived from
+    # it; fall back to the plain cover, then to channel artwork when the
+    # track has no cover.
+    fanart = (
+        cover_fanart(thumb)
+        or thumb
+        or state.get("channel_fanart")
+        or state.get("channel_art")
+    )
+    if fanart:
+        art["fanart"] = fanart
 
     if art:
         item.setArt(art)

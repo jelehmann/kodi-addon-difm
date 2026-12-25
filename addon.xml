@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.audio.difm" name="DI.FM" version="1.0.2.1" provider-name="Édouard Duliège">
+<addon id="plugin.audio.difm" name="DI.FM" version="1.0.2.3" provider-name="Édouard Duliège">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="script.module.requests" version="2.22.0"/>
+    <import addon="script.module.pil" version="5.1.0"/>
   </requires>
   <extension point="xbmc.python.pluginsource" library="default.py"><provides>audio</provides></extension>
   <extension point="xbmc.service" library="service.py"/>
@@ -17,7 +18,10 @@
     <license>GPL-3.0-or-later</license>
     <source>https://github.com/edouardduliege/kodi-addon-difm</source>    
     <website>https://www.di.fm/</website>
-    <news>Version 1.0.2.1
+    <news>Version 1.0.2.3
+- Fullscreen background shows the current track cover, centred, with soft colour gradients derived from the cover on both sides.
+
+Version 1.0.2.1
 - Fixed sign-in failing with HTTP 401 (rejected API client credentials).
 - Moved string IDs to the plugin range, debug-level logging only.
 
