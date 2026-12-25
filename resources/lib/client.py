@@ -45,15 +45,12 @@ DEFAULT_NETWORK = "di"
 # fixed here on purpose: playlist requests carry the listen key, so they are
 # only ever sent to these hosts, never to a host named by an API response.
 NETWORKS = {
-    "di": {"name": "DI.FM", "listen_host": "listen.di.fm"},
-    "radiotunes": {"name": "RadioTunes", "listen_host": "listen.radiotunes.com"},
-    "rockradio": {"name": "ROCKRADIO.COM", "listen_host": "listen.rockradio.com"},
-    "jazzradio": {"name": "JAZZRADIO.com", "listen_host": "listen.jazzradio.com"},
-    "classicalradio": {
-        "name": "ClassicalRadio.com",
-        "listen_host": "listen.classicalradio.com",
-    },
-    "zenradio": {"name": "ZenRadio.com", "listen_host": "listen.zenradio.com"},
+    "di":               {"name": "Digitally Imported DI.FM",    "listen_host": "listen.di.fm"},
+    "radiotunes":       {"name": "RadioTunes",                  "listen_host": "listen.radiotunes.com"},
+    "rockradio":        {"name": "RockRadio",                   "listen_host": "listen.rockradio.com"},
+    "jazzradio":        {"name": "JazzRadio",                   "listen_host": "listen.jazzradio.com"},
+    "classicalradio":   {"name": "ClassicalRadio",              "listen_host": "listen.classicalradio.com"},
+    "zenradio":         {"name": "ZenRadio",                    "listen_host": "listen.zenradio.com"},
 }
 
 
@@ -75,9 +72,9 @@ class AudioAddictClient:
     BASIC_PASSWORD = "dayeiph0ne@pp"
 
     QUALITY_MAP = {
-        "Medium": "premium_medium",  # AAC-HE 64 kb/s
-        "High": "premium",           # AAC 128 kb/s
-        "Ultra": "premium_high",     # MP3 320 kb/s
+        "AAC-HE 64 kb/s": "premium_medium",  # AAC-HE 64 kb/s
+        "AAC 128 kb/s": "premium",           # AAC 128 kb/s
+        "MP3 320 kb/s": "premium_high",     # MP3 320 kb/s
     }
 
     def __init__(self, network=DEFAULT_NETWORK):
@@ -891,4 +888,3 @@ class AudioAddictClient:
             xbmc.LOGDEBUG,
         )
         raise AudioAddictError(self._t(30110))
-
