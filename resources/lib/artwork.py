@@ -315,6 +315,36 @@ def _side_gradient(stops, size, inner_on_right, config=CONFIG):
     return bar
 
 
+def _sniff_format(data):
+    """Return the image format named by the file signature, or None."""
+    if data[:3] == b"\xff\xd8\xff":
+        return "JPEG"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "PNG"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "WEBP"
+    return None
+
+
+def _open_cover(data):
+    """Open a cover with only the decoder its signature calls for.
+
+    The signature is checked first, so data in any other format never
+    reaches a Pillow plugin at all. Where Pillow supports it (8.0+), the
+    allowlist is also enforced inside ``Image.open``.
+    """
+    from PIL import Image
+
+    sniffed = _sniff_format(data)
+    if sniffed not in ALLOWED_COVER_FORMATS:
+        raise ValueError("Unsupported cover image format")
+    try:
+        return Image.open(io.BytesIO(data), formats=[sniffed])
+    except TypeError:
+        # Older Pillow without the ``formats`` argument.
+        return Image.open(io.BytesIO(data))
+
+
 def compose_background(data, canvas_size=DEFAULT_CANVAS, config=CONFIG):
     """Return JPEG bytes: the cover centred, gradients filling both sides.
 
@@ -328,7 +358,7 @@ def compose_background(data, canvas_size=DEFAULT_CANVAS, config=CONFIG):
     # Image.open() only reads the header. Reject unexpected formats and
     # oversized images before convert() decodes the pixel data, so a small
     # download cannot expand into a huge bitmap or reach rarely used decoders.
-    source = Image.open(io.BytesIO(data))
+    source = _open_cover(data)
     if source.format not in ALLOWED_COVER_FORMATS:
         raise ValueError("Unsupported cover image format")
     width, height = source.size

@@ -1,4 +1,4 @@
-# DI.FM for Kodi — v1.0.2.4
+# DI.FM for Kodi — v1.0.2.5
 
 Unofficial community DI.FM / AudioAddict music add-on for Kodi.
 
@@ -105,6 +105,12 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.2.5
+
+- Further hardening of the cover background: the file signature is checked
+  before the image library opens a cover, so only the JPEG, PNG or WebP
+  decoder ever sees the data.
 
 ### 1.0.2.4
 

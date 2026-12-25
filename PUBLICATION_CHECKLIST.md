@@ -1,8 +1,8 @@
-# Kodi publication checklist — DI.FM 1.0.2.4
+# Kodi publication checklist — DI.FM 1.0.2.5
 
 The add-on lives at the repository root. This checklist is a development file: it is marked `export-ignore` in `.gitattributes` and is left out of the package built with `git archive`.
 
-## Implemented in the 1.0.2.4 candidate
+## Implemented in the 1.0.2.5 candidate
 
 - [x] Native Kodi player; English/French localization; account-based Premium streams
 - [x] Cached sessions, renewal after HTTP 401/403, atomic session storage
@@ -14,12 +14,12 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Favorite channel IDs normalized as strings
 - [x] Non-blocking playback startup, ~15 s metadata polling and stream fallback
 - [x] No bundled Python bytecode or source-repository development files in the exported Kodi package
-- [x] `addon.xml` set to 1.0.2.4
-- [x] Cover images limited by format and pixel count before decoding
+- [x] `addon.xml` set to 1.0.2.5
+- [x] Cover images limited by file signature, format and pixel count before decoding
 - [x] Fullscreen background uses the track cover with adaptive gradient sides
 - [x] Sign-in uses API client credentials accepted by `member_sessions`
 
-## Before submitting 1.0.2.4 to Kodi
+## Before submitting 1.0.2.5 to Kodi
 
 - [ ] Verify the cover/gradient background and track-change transition in fullscreen on the target skins
 - [ ] Confirm `script.module.pil` resolves on every supported platform
