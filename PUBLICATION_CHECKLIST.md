@@ -1,6 +1,6 @@
 # Kodi publication checklist — DI.FM 1.0.2
 
-This checklist belongs at the **source repository root**, outside `plugin.audio.difm/`.
+The add-on lives at the repository root. This checklist is a development file: it is marked `export-ignore` in `.gitattributes` and is left out of the package built with `git archive`.
 
 ## Implemented in the 1.0.2 candidate
 
@@ -13,8 +13,8 @@ This checklist belongs at the **source repository root**, outside `plugin.audio.
 - [x] Controlled retry of transient track detail failures
 - [x] Favorite channel IDs normalized as strings
 - [x] Non-blocking playback startup, ~15 s metadata polling and stream fallback
-- [x] No bundled Python bytecode or source-repository development files in Kodi addon folder
-- [x] `addon.xml` and `.po` headers set to 1.0.2
+- [x] No bundled Python bytecode or source-repository development files in the exported Kodi package
+- [x] `addon.xml` set to 1.0.2
 
 ## Before submitting 1.0.2 to Kodi
 
@@ -23,7 +23,7 @@ This checklist belongs at the **source repository root**, outside `plugin.audio.
 - [ ] Test add/remove favorites and context-menu status
 - [ ] Test stop/restart and switching quickly between streams
 - [ ] Check `kodi.log` for unexpected errors
-- [ ] Run the official Kodi addon-checker on the final add-on folder
+- [ ] Run the official Kodi addon-checker on the exported `plugin.audio.difm` folder
 - [ ] Confirm Kodi package contains `LICENSE.txt` but no `PUBLICATION_CHECKLIST.md`
 - [ ] Submit a new PR from an up-to-date `upstream/omega` branch
 

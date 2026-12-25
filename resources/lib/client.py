@@ -194,7 +194,7 @@ class AudioAddictClient:
         except Exception as exc:
             self._log(
                 f"Unable to save session cache: {exc}",
-                xbmc.LOGWARNING,
+                xbmc.LOGDEBUG,
             )
         finally:
             if temp_path is not None and temp_path.exists():
@@ -214,7 +214,7 @@ class AudioAddictClient:
         except Exception as exc:
             self._log(
                 f"Unable to remove session cache: {exc}",
-                xbmc.LOGWARNING,
+                xbmc.LOGDEBUG,
             )
 
     def _login(self):
@@ -223,7 +223,7 @@ class AudioAddictClient:
         password = self.addon.getSetting("password")
 
         if not email or not password:
-            raise AudioAddictError(self._t(32100))
+            raise AudioAddictError(self._t(30100))
 
         url = f"{self.API}/{self.NETWORK}/member_sessions"
         try:
@@ -240,24 +240,24 @@ class AudioAddictClient:
                 allow_redirects=False,
             )
         except requests.RequestException:
-            raise AudioAddictError(self._t(32101))
+            raise AudioAddictError(self._t(30101))
 
         if response.status_code == 429:
             retry = response.headers.get("Retry-After")
-            message = self._t(32102)
+            message = self._t(30102)
             if retry:
-                message = f"{message} {self._t(32103).format(retry=retry)}"
+                message = f"{message} {self._t(30103).format(retry=retry)}"
             raise AudioAddictError(message)
 
         if response.status_code not in (200, 201):
             raise AudioAddictError(
-                self._t(32104).format(code=response.status_code)
+                self._t(30104).format(code=response.status_code)
             )
 
         try:
             body = response.json()
         except ValueError:
-            raise AudioAddictError(self._t(32105))
+            raise AudioAddictError(self._t(30105))
 
         member = (
             body.get("member")
@@ -277,7 +277,7 @@ class AudioAddictClient:
                 data["listen_key"],
             )
         ):
-            raise AudioAddictError(self._t(32106))
+            raise AudioAddictError(self._t(30106))
 
         data["credentials_fingerprint"] = self._credentials_fingerprint()
 
@@ -324,7 +324,7 @@ class AudioAddictClient:
                 allow_redirects=False,
             )
         except requests.RequestException:
-            raise AudioAddictError(self._t(32107))
+            raise AudioAddictError(self._t(30107))
 
         if authenticated and response.status_code in (401, 403):
             self._clear_session()
@@ -338,17 +338,17 @@ class AudioAddictClient:
                     allow_redirects=False,
                 )
             except requests.RequestException:
-                raise AudioAddictError(self._t(32107))
+                raise AudioAddictError(self._t(30107))
 
         if response.status_code != 200:
             raise AudioAddictError(
-                self._t(32108).format(code=response.status_code)
+                self._t(30108).format(code=response.status_code)
             )
 
         try:
             return response.json()
         except ValueError:
-            raise AudioAddictError(self._t(32109))
+            raise AudioAddictError(self._t(30109))
 
     def _write(self, method, path, payload=None):
         """Authenticated write request used for favourite synchronisation."""
@@ -366,7 +366,7 @@ class AudioAddictClient:
                 allow_redirects=False,
             )
         except requests.RequestException:
-            raise AudioAddictError(self._t(32107))
+            raise AudioAddictError(self._t(30107))
 
         if response.status_code in (401, 403):
             self._clear_session()
@@ -382,11 +382,11 @@ class AudioAddictClient:
                     allow_redirects=False,
                 )
             except requests.RequestException:
-                raise AudioAddictError(self._t(32107))
+                raise AudioAddictError(self._t(30107))
 
         if response.status_code not in (200, 201, 204):
             raise AudioAddictError(
-                self._t(32108).format(code=response.status_code)
+                self._t(30108).format(code=response.status_code)
             )
 
         if not response.content:
@@ -554,11 +554,11 @@ class AudioAddictClient:
         try:
             response = self._fetch_playlist(url)
         except (requests.RequestException, ValueError):
-            raise AudioAddictError(self._t(32110))
+            raise AudioAddictError(self._t(30110))
 
         if response.status_code != 200:
             raise AudioAddictError(
-                self._t(32111).format(code=response.status_code)
+                self._t(30111).format(code=response.status_code)
             )
 
         servers = []
@@ -572,7 +572,7 @@ class AudioAddictClient:
                     self._log("Rejected unsafe or unresolvable playlist URL")
 
         if not servers:
-            raise AudioAddictError(self._t(32112))
+            raise AudioAddictError(self._t(30112))
 
         return servers
 
@@ -603,7 +603,7 @@ class AudioAddictClient:
                 )
 
             except ValueError as exc:
-                self._log(f"Rejected unsafe stream redirect: {exc}", xbmc.LOGWARNING)
+                self._log(f"Rejected unsafe stream redirect: {exc}", xbmc.LOGDEBUG)
 
             except requests.RequestException as exc:
                 inconclusive.append(server)
@@ -641,7 +641,7 @@ class AudioAddictClient:
 
         self._log(
             "All probed streaming servers were explicitly rejected",
-            xbmc.LOGWARNING,
+            xbmc.LOGDEBUG,
         )
-        raise AudioAddictError(self._t(32110))
+        raise AudioAddictError(self._t(30110))
 

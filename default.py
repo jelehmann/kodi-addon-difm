@@ -27,7 +27,7 @@ def t(string_id):
     return ADDON.getLocalizedString(string_id)
 
 
-def log(msg, level=xbmc.LOGINFO):
+def log(msg, level=xbmc.LOGDEBUG):
     xbmc.log(f"[plugin.audio.difm] {msg}", level)
 
 
@@ -79,7 +79,7 @@ def add_channel(channel, favorite_ids=None):
 
     if cid and favorite_ids is not None:
         isfav = str(cid) in favorite_ids
-        favlabel = t(32042) if isfav else t(32041)
+        favlabel = t(30042) if isfav else t(30041)
         favaction = "favorite_remove" if isfav else "favorite_add"
         li.addContextMenuItems([
             (
@@ -111,12 +111,12 @@ def finish(content=None):
 
 
 def root():
-    add_folder(t(32010), "all")
-    add_folder(t(32011), "styles")
-    add_folder(t(32012), "favorites")
-    add_folder(t(32014), "filter", filter_key="popular")
-    add_folder(t(32015), "filter", filter_key="new")
-    add_folder(t(32013), "settings")
+    add_folder(t(30010), "all")
+    add_folder(t(30011), "styles")
+    add_folder(t(30012), "favorites")
+    add_folder(t(30014), "filter", filter_key="popular")
+    add_folder(t(30015), "filter", filter_key="new")
+    add_folder(t(30013), "settings")
     finish()
 
 
@@ -124,7 +124,7 @@ def favorite_ids(client):
     try:
         return client.favorite_channel_ids()
     except AudioAddictError as exc:
-        log(f"Unable to retrieve favorites: {exc}", xbmc.LOGWARNING)
+        log(f"Unable to retrieve favorites: {exc}", xbmc.LOGDEBUG)
         return None
 
 
@@ -134,7 +134,7 @@ def list_filter(client, key):
         None,
     )
     if not target:
-        raise AudioAddictError(t(32035))
+        raise AudioAddictError(t(30035))
 
     favs = favorite_ids(client)
     for c in sorted(
@@ -175,7 +175,7 @@ def list_style(client, filter_id):
         None,
     )
     if not target:
-        raise AudioAddictError(t(32034))
+        raise AudioAddictError(t(30034))
 
     favs = favorite_ids(client)
     for c in sorted(
@@ -195,7 +195,7 @@ def list_favorites(client):
     }
 
     if not channels:
-        add_action(t(32043), "noop")
+        add_action(t(30043), "noop")
     else:
         for c in sorted(
             channels,
@@ -208,15 +208,15 @@ def list_favorites(client):
 def change_favorite(client, channel_id, add):
     if not channel_id:
         raise AudioAddictError(
-            t(32036)
+            t(30036)
         )
 
     if add:
         client.add_favorite(int(channel_id))
-        msg = t(32044)
+        msg = t(30044)
     else:
         client.remove_favorite(int(channel_id))
-        msg = t(32045)
+        msg = t(30045)
 
     xbmcgui.Dialog().notification(
         "DI.FM",
@@ -236,7 +236,7 @@ def play_linear(
     channel_fanart="",
 ):
     if not channel:
-        raise AudioAddictError(t(32037))
+        raise AudioAddictError(t(30037))
 
     stream_url, count = client.resolve_stream(channel)
 
@@ -294,7 +294,7 @@ def run():
             if not client.has_credentials():
                 xbmcgui.Dialog().ok(
                     "DI.FM",
-                    t(32030),
+                    t(30030),
                 )
                 ADDON.openSettings()
                 xbmcplugin.endOfDirectory(
@@ -330,10 +330,10 @@ def run():
                 params.get("channel_fanart", ""),
             )
         else:
-            raise AudioAddictError(t(32038))
+            raise AudioAddictError(t(30038))
 
     except AudioAddictError as exc:
-        log(str(exc), xbmc.LOGERROR)
+        log(str(exc), xbmc.LOGDEBUG)
         xbmcgui.Dialog().ok("DI.FM", str(exc))
         try:
             xbmcplugin.endOfDirectory(
@@ -343,8 +343,8 @@ def run():
             log(f"Unable to close failed directory: {end_exc!r}", xbmc.LOGDEBUG)
 
     except Exception as exc:
-        log(f"Unhandled error: {exc!r}", xbmc.LOGERROR)
-        xbmcgui.Dialog().ok("DI.FM", t(32031))
+        log(f"Unhandled error: {exc!r}", xbmc.LOGDEBUG)
+        xbmcgui.Dialog().ok("DI.FM", t(30031))
         try:
             xbmcplugin.endOfDirectory(
                 HANDLE, succeeded=False, cacheToDisc=False

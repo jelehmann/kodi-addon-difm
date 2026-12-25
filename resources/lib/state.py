@@ -115,7 +115,7 @@ def load_state():
     except Exception as exc:
         xbmc.log(
             f"[plugin.audio.difm] unable to read playback state: {exc!r}",
-            xbmc.LOGWARNING,
+            xbmc.LOGDEBUG,
         )
     return {}
 
@@ -133,7 +133,7 @@ def save_state(data):
     except Exception as exc:
         xbmc.log(
             f"[plugin.audio.difm] unable to save playback state: {exc!r}",
-            xbmc.LOGWARNING,
+            xbmc.LOGDEBUG,
         )
 
 
@@ -147,7 +147,7 @@ def clear_state():
     except Exception as exc:
         xbmc.log(
             f"[plugin.audio.difm] unable to clear playback state: {exc!r}",
-            xbmc.LOGWARNING,
+            xbmc.LOGDEBUG,
         )
 
 
@@ -182,7 +182,7 @@ def update_state_if_current(stream_url, channel_key, updates, playback_instance_
     except Exception as exc:
         xbmc.log(
             f"[plugin.audio.difm] unable to update playback state: {exc!r}",
-            xbmc.LOGWARNING,
+            xbmc.LOGDEBUG,
         )
         return False
 
@@ -211,7 +211,7 @@ def _write_state_atomic(path, data):
             xbmc.log(
                 "[plugin.audio.difm] unable to restrict playback state "
                 f"permissions: {exc!r}",
-                xbmc.LOGWARNING,
+                xbmc.LOGDEBUG,
             )
 
     finally:

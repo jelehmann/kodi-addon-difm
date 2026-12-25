@@ -1,0 +1,172 @@
+# Kodi Media Center language file
+# Addon Name: DI.FM
+# Addon id: plugin.audio.difm
+# Addon Provider: Édouard Duliège
+msgid ""
+msgstr ""
+"Project-Id-Version: Kodi Addons\n"
+"Report-Msgid-Bugs-To: translations@kodi.tv\n"
+"POT-Creation-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: Kodi Translation Team\n"
+"Language-Team: English (https://kodi.weblate.cloud/languages/en_gb/)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Account and playback"
+msgstr ""
+
+msgctxt "#30001"
+msgid "AudioAddict email"
+msgstr ""
+
+msgctxt "#30002"
+msgid "AudioAddict password"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Audio quality"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Medium — AAC-HE 64 kb/s"
+msgstr ""
+
+msgctxt "#30005"
+msgid "High — AAC 128 kb/s"
+msgstr ""
+
+msgctxt "#30006"
+msgid "Ultra — MP3 320 kb/s"
+msgstr ""
+
+msgctxt "#30010"
+msgid "All channels"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Styles"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Favorites"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Settings"
+msgstr ""
+
+msgctxt "#30014"
+msgid "Popular"
+msgstr ""
+
+msgctxt "#30015"
+msgid "New"
+msgstr ""
+
+
+msgctxt "#30030"
+msgid "Configure your AudioAddict email and password in the add-on settings first."
+msgstr ""
+
+msgctxt "#30031"
+msgid "Unexpected error. Check kodi.log."
+msgstr ""
+
+msgctxt "#30034"
+msgid "Style not found."
+msgstr ""
+
+msgctxt "#30035"
+msgid "Section not found."
+msgstr ""
+
+msgctxt "#30036"
+msgid "Missing channel identifier."
+msgstr ""
+
+msgctxt "#30037"
+msgid "Missing channel key."
+msgstr ""
+
+msgctxt "#30038"
+msgid "Unknown action."
+msgstr ""
+
+msgctxt "#30041"
+msgid "Add to favorites"
+msgstr ""
+
+msgctxt "#30042"
+msgid "Remove from favorites"
+msgstr ""
+
+msgctxt "#30043"
+msgid "No favorite channels yet."
+msgstr ""
+
+msgctxt "#30044"
+msgid "Added to favorites."
+msgstr ""
+
+msgctxt "#30045"
+msgid "Removed from favorites."
+msgstr ""
+
+
+
+msgctxt "#30100"
+msgid "DI.FM account not configured. Open add-on settings and enter your AudioAddict email/password."
+msgstr ""
+
+msgctxt "#30101"
+msgid "Unable to contact AudioAddict while signing in."
+msgstr ""
+
+msgctxt "#30102"
+msgid "AudioAddict temporarily rate-limited new sign-ins."
+msgstr ""
+
+msgctxt "#30103"
+msgid "Try again in {retry} seconds."
+msgstr ""
+
+msgctxt "#30104"
+msgid "AudioAddict sign-in failed (HTTP {code})."
+msgstr ""
+
+msgctxt "#30105"
+msgid "AudioAddict returned an invalid sign-in response."
+msgstr ""
+
+msgctxt "#30106"
+msgid "AudioAddict sign-in response is missing session information."
+msgstr ""
+
+msgctxt "#30107"
+msgid "Unable to contact AudioAddict. Check your network connection."
+msgstr ""
+
+msgctxt "#30108"
+msgid "AudioAddict API error (HTTP {code})."
+msgstr ""
+
+msgctxt "#30109"
+msgid "AudioAddict returned invalid data."
+msgstr ""
+
+msgctxt "#30110"
+msgid "Unable to retrieve the DI.FM stream playlist."
+msgstr ""
+
+msgctxt "#30111"
+msgid "DI.FM stream playlist error (HTTP {code})."
+msgstr ""
+
+msgctxt "#30112"
+msgid "DI.FM did not return any streaming server."
+msgstr ""

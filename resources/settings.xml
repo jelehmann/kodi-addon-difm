@@ -1,41 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <settings version="1">
   <section id="plugin.audio.difm">
-    <category id="account" label="32000">
+    <category id="account" label="30000">
       <group id="credentials">
-        <setting id="email" type="string" label="32001">
+        <setting id="email" type="string" label="30001">
           <level>0</level>
           <default/>
           <constraints>
             <allowempty>true</allowempty>
           </constraints>
           <control type="edit" format="string">
-            <heading>32001</heading>
+            <heading>30001</heading>
           </control>
         </setting>
 
-        <setting id="password" type="string" label="32002">
+        <setting id="password" type="string" label="30002">
           <level>0</level>
           <default/>
           <constraints>
             <allowempty>true</allowempty>
           </constraints>
           <control type="edit" format="string">
-            <heading>32002</heading>
+            <heading>30002</heading>
             <hidden>true</hidden>
           </control>
         </setting>
       </group>
 
       <group id="playback">
-        <setting id="quality" type="string" label="32003">
+        <setting id="quality" type="string" label="30003">
           <level>0</level>
           <default>Ultra</default>
           <constraints>
             <options>
-              <option label="32004">Medium</option>
-              <option label="32005">High</option>
-              <option label="32006">Ultra</option>
+              <option label="30004">Medium</option>
+              <option label="30005">High</option>
+              <option label="30006">Ultra</option>
             </options>
           </constraints>
           <control type="spinner" format="string"/>
