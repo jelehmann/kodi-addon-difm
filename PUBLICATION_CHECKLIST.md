@@ -24,6 +24,8 @@ The add-on lives at the repository root. This checklist is a development file: i
 
 ## Before submitting 1.0.3.1 to Kodi
 
+- [ ] Before testing, switch on debug logging in Kodi: Settings → System → Logging → "Enable debug logging" (the Settings level must be "Advanced" or "Expert" for the Logging section to show). The add-on logs at debug level only, so without it `kodi.log` contains none of its `[plugin.audio.difm]` lines. Switch it off again afterwards.
+- [ ] Restart Kodi before the test run so that `kodi.log` starts empty (the previous run is kept as `kodi.old.log`); on Windows the file is in `%APPDATA%\Kodi\`
 - [ ] Settings entry: dialog opens and Kodi stays in the menu
 - [ ] First start without account: after entering it the networks appear
 - [ ] Title/cover appear within a few seconds of a channel start, and change at track end
@@ -40,7 +42,7 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [ ] Play multiple stations and verify metadata/artwork updates
 - [ ] Test add/remove favorites and context-menu status
 - [ ] Test stop/restart and switching quickly between streams
-- [ ] Check `kodi.log` for unexpected errors
+- [ ] Check `kodi.log` for unexpected errors: no `error` lines naming `plugin.audio.difm`, no Python traceback, and read the `[plugin.audio.difm]` debug lines for mismatches, fallbacks and rejected stream probes
 - [ ] Run the official Kodi addon-checker on the exported `plugin.audio.difm` folder
 - [ ] Confirm Kodi package contains `LICENSE.txt` but no `PUBLICATION_CHECKLIST.md`
 - [ ] Submit a new PR from an up-to-date `upstream/omega` branch
