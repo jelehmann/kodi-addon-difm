@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Kodi ListItem/artwork helpers for DI.FM channels and Now Playing."""
+"""Kodi ListItem/artwork helpers for channels and Now Playing."""
 from __future__ import annotations
 
 import xbmcgui
@@ -52,14 +52,15 @@ def music_listitem(
     stream_url,
     channel_art="",
     channel_fanart="",
+    network_name="DI.FM",
 ):
-    """Build the initial Kodi ListItem for a linear DI.FM stream."""
+    """Build the initial Kodi ListItem for a linear stream."""
     item = xbmcgui.ListItem(path=stream_url)
 
     tag = item.getMusicInfoTag()
     tag.setTitle(str(channel_name))
-    tag.setArtist("DI.FM")
-    tag.setAlbum(f"DI.FM — {channel_name}")
+    tag.setArtist(str(network_name))
+    tag.setAlbum(f"{network_name} — {channel_name}")
 
     art = {}
     if channel_art:

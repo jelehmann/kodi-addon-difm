@@ -97,6 +97,10 @@ msgctxt "#30038"
 msgid "Unknown action."
 msgstr ""
 
+msgctxt "#30039"
+msgid "Unknown network."
+msgstr ""
+
 msgctxt "#30041"
 msgid "Add to favorites"
 msgstr ""
@@ -120,7 +124,7 @@ msgstr ""
 
 
 msgctxt "#30100"
-msgid "DI.FM account not configured. Open add-on settings and enter your AudioAddict email/password."
+msgid "AudioAddict account not configured. Open add-on settings and enter your AudioAddict email/password."
 msgstr ""
 
 msgctxt "#30101"
@@ -160,13 +164,13 @@ msgid "AudioAddict returned invalid data."
 msgstr ""
 
 msgctxt "#30110"
-msgid "Unable to retrieve the DI.FM stream playlist."
+msgid "Unable to retrieve the stream playlist."
 msgstr ""
 
 msgctxt "#30111"
-msgid "DI.FM stream playlist error (HTTP {code})."
+msgid "Stream playlist error (HTTP {code})."
 msgstr ""
 
 msgctxt "#30112"
-msgid "DI.FM did not return any streaming server."
+msgid "The service did not return any streaming server."
 msgstr ""

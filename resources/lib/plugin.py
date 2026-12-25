@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Kodi directory/plugin logic for the DI.FM add-on, started from default.py."""
+"""Kodi directory/plugin logic for the add-on, started from default.py.
+
+The top level lists the AudioAddict networks; everything below it carries
+the chosen network as the ``network`` URL parameter.
+"""
 from __future__ import annotations
 
 import uuid
@@ -12,7 +16,13 @@ import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib.client import AudioAddictClient, AudioAddictError
+from resources.lib.client import (
+    DEFAULT_NETWORK,
+    NETWORKS,
+    AudioAddictClient,
+    AudioAddictError,
+    network_name,
+)
 from resources.lib.helpers import channel_images, image_url, music_listitem
 from resources.lib.state import save_state
 
@@ -20,6 +30,10 @@ ADDON_ID = "plugin.audio.difm"
 ADDON = xbmcaddon.Addon(ADDON_ID)
 HANDLE = int(sys.argv[1])
 BASE_URL = sys.argv[0]
+
+# Network of the current invocation, set by run() from the URL. URLs without
+# the parameter (bookmarks from single-network releases) mean DI.FM.
+NETWORK = DEFAULT_NETWORK
 
 
 def t(string_id):
@@ -31,8 +45,13 @@ def log(msg, level=xbmc.LOGDEBUG):
     xbmc.log(f"[plugin.audio.difm] {msg}", level)
 
 
+def title():
+    """Dialog/notification heading: the current network's name."""
+    return network_name(NETWORK)
+
+
 def url_for(action, **kwargs):
-    p = {"action": action}
+    p = {"action": action, "network": NETWORK}
     p.update(kwargs)
     return BASE_URL + "?" + urlencode(p)
 
@@ -74,7 +93,7 @@ def add_channel(channel, favorite_ids=None):
 
     tag = li.getMusicInfoTag()
     tag.setTitle(name)
-    tag.setArtist("DI.FM")
+    tag.setArtist(title())
     li.setProperty("IsPlayable", "true")
 
     if cid and favorite_ids is not None:
@@ -110,13 +129,29 @@ def finish(content=None):
     )
 
 
-def root():
+def root(client):
+    """Top level: one folder per AudioAddict network, then the settings."""
+    for network in client.networks():
+        add_folder(network["name"], "network", network=network["key"])
+    add_folder(t(30013), "settings")
+    finish()
+
+
+def network_menu(client):
+    """Menu of one network. Sections it does not offer are left out."""
+    try:
+        available = {f.get("key") for f in client.channel_filters()}
+    except AudioAddictError as exc:
+        log(f"Unable to retrieve sections: {exc}")
+        available = {"popular"}
+
     add_folder(t(30010), "all")
     add_folder(t(30011), "styles")
     add_folder(t(30012), "favorites")
-    add_folder(t(30014), "filter", filter_key="popular")
-    add_folder(t(30015), "filter", filter_key="new")
-    add_folder(t(30013), "settings")
+    if "popular" in available:
+        add_folder(t(30014), "filter", filter_key="popular")
+    if "new" in available:
+        add_folder(t(30015), "filter", filter_key="new")
     finish()
 
 
@@ -219,7 +254,7 @@ def change_favorite(client, channel_id, add):
         msg = t(30045)
 
     xbmcgui.Dialog().notification(
-        "DI.FM",
+        title(),
         msg,
         xbmcgui.NOTIFICATION_INFO,
         1600,
@@ -248,6 +283,7 @@ def play_linear(
         stream_url=stream_url,
         channel_art=channel_art,
         channel_fanart=channel_fanart,
+        network_name=client.network_name,
     )
     li.setProperty("IsPlayable", "true")
 
@@ -256,6 +292,8 @@ def play_linear(
         "track_details_loaded": False,
         "track_details_retry_at": 0,
         "mode": "linear",
+        "network_key": client.network,
+        "network_name": client.network_name,
         "channel_key": channel,
         "channel_name": name,
         "stream_url": stream_url,
@@ -276,7 +314,14 @@ def run():
     )
     action = params.get("action", "root")
 
+    global NETWORK
+    requested = params.get("network", DEFAULT_NETWORK)
+
     try:
+        if requested not in NETWORKS:
+            raise AudioAddictError(t(30039))
+        NETWORK = requested
+
         if action == "settings":
             ADDON.openSettings()
             xbmcplugin.endOfDirectory(
@@ -288,12 +333,12 @@ def run():
             finish()
             return
 
-        client = AudioAddictClient()
+        client = AudioAddictClient(NETWORK)
 
         if action == "root":
             if not client.has_credentials():
                 xbmcgui.Dialog().ok(
-                    "DI.FM",
+                    ADDON.getAddonInfo("name"),
                     t(30030),
                 )
                 ADDON.openSettings()
@@ -301,8 +346,10 @@ def run():
                     HANDLE, succeeded=True, cacheToDisc=False
                 )
                 return
-            root()
+            root(client)
 
+        elif action == "network":
+            network_menu(client)
         elif action == "all":
             list_filter(client, "default")
         elif action == "styles":
@@ -334,7 +381,7 @@ def run():
 
     except AudioAddictError as exc:
         log(str(exc), xbmc.LOGDEBUG)
-        xbmcgui.Dialog().ok("DI.FM", str(exc))
+        xbmcgui.Dialog().ok(title(), str(exc))
         try:
             xbmcplugin.endOfDirectory(
                 HANDLE, succeeded=False, cacheToDisc=False
@@ -344,7 +391,7 @@ def run():
 
     except Exception as exc:
         log(f"Unhandled error: {exc!r}", xbmc.LOGDEBUG)
-        xbmcgui.Dialog().ok("DI.FM", t(30031))
+        xbmcgui.Dialog().ok(title(), t(30031))
         try:
             xbmcplugin.endOfDirectory(
                 HANDLE, succeeded=False, cacheToDisc=False

@@ -31,12 +31,33 @@ class AudioAddictError(RuntimeError):
     """Expected API/network error suitable for presentation to the user."""
 
 
+DEFAULT_NETWORK = "di"
+
+# The AudioAddict networks this add-on can talk to. The listen hosts are
+# fixed here on purpose: playlist requests carry the listen key, so they are
+# only ever sent to these hosts, never to a host named by an API response.
+NETWORKS = {
+    "di": {"name": "DI.FM", "listen_host": "listen.di.fm"},
+    "radiotunes": {"name": "RadioTunes", "listen_host": "listen.radiotunes.com"},
+    "rockradio": {"name": "ROCKRADIO.COM", "listen_host": "listen.rockradio.com"},
+    "jazzradio": {"name": "JAZZRADIO.com", "listen_host": "listen.jazzradio.com"},
+    "classicalradio": {
+        "name": "ClassicalRadio.com",
+        "listen_host": "listen.classicalradio.com",
+    },
+    "zenradio": {"name": "ZenRadio.com", "listen_host": "listen.zenradio.com"},
+}
+
+
+def network_name(key):
+    """Return the display name of a known network key."""
+    return NETWORKS.get(key, NETWORKS[DEFAULT_NETWORK])["name"]
+
+
 class AudioAddictClient:
-    """Small synchronous client for the AudioAddict API used by DI.FM."""
+    """Small synchronous client for one network of the AudioAddict API."""
 
     API = "https://api.audioaddict.com/v1"
-    NETWORK = "di"
-    DOMAIN = "di.fm"
 
     # Client credentials required as HTTP Basic auth by the member_sessions
     # endpoint. This is not the user's account credential. The API answers
@@ -51,7 +72,12 @@ class AudioAddictClient:
         "Ultra": "premium_high",     # MP3 320 kb/s
     }
 
-    def __init__(self):
+    def __init__(self, network=DEFAULT_NETWORK):
+        if network not in NETWORKS:
+            raise AudioAddictError(f"Unknown AudioAddict network: {network!r}")
+        self.network = network
+        self.network_name = NETWORKS[network]["name"]
+        self.listen_host = NETWORKS[network]["listen_host"]
         self.addon = xbmcaddon.Addon(ADDON_ID)
         profile = xbmcvfs.translatePath(self.addon.getAddonInfo("profile"))
         os.makedirs(profile, exist_ok=True)
@@ -159,21 +185,53 @@ class AudioAddictClient:
         return hashlib.sha256(value).hexdigest()
 
 
-    def _load_session(self):
-        """Load the cached API session from the add-on profile."""
+    def _read_store(self):
+        """Read the session cache, normalised to the per-network layout.
+
+        Layout: ``{"credentials_fingerprint", "listen_key", "sessions":
+        {network: {"user_id", "session_key"}}}``. The listen key belongs to
+        the member and works on every network; session keys are only valid
+        on the network that issued them. A cache written by releases before
+        multi-network support (one flat DI.FM session) is converted.
+        """
+        empty = {"credentials_fingerprint": None, "listen_key": None, "sessions": {}}
         try:
-            if self.session_path.exists():
-                data = json.loads(
-                    self.session_path.read_text(encoding="utf-8")
-                )
-                if data.get("session_key") and data.get("user_id"):
-                    return data
+            if not self.session_path.exists():
+                return empty
+            data = json.loads(self.session_path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                return empty
+            if isinstance(data.get("sessions"), dict):
+                sessions = {
+                    key: value
+                    for key, value in data["sessions"].items()
+                    if key in NETWORKS
+                    and isinstance(value, dict)
+                    and value.get("session_key")
+                    and value.get("user_id")
+                }
+                return {
+                    "credentials_fingerprint": data.get("credentials_fingerprint"),
+                    "listen_key": data.get("listen_key"),
+                    "sessions": sessions,
+                }
+            if data.get("session_key") and data.get("user_id"):
+                return {
+                    "credentials_fingerprint": data.get("credentials_fingerprint"),
+                    "listen_key": data.get("listen_key"),
+                    "sessions": {
+                        DEFAULT_NETWORK: {
+                            "user_id": data["user_id"],
+                            "session_key": data["session_key"],
+                        }
+                    },
+                }
         except Exception as exc:
             self._log(f"Unable to read session cache: {exc}")
-        return None
+        return empty
 
-    def _save_session(self, data):
-        """Persist a successful login atomically with private permissions."""
+    def _write_store(self, store):
+        """Persist the session cache atomically with private permissions."""
         temp_path = None
         try:
             fd, name = tempfile.mkstemp(
@@ -186,7 +244,7 @@ class AudioAddictClient:
             # mkstemp() creates the file with mode 0600 on POSIX, so the
             # session/listen keys are never briefly exposed before chmod.
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                json.dump(data, handle, indent=2)
+                json.dump(store, handle, indent=2)
                 handle.flush()
                 os.fsync(handle.fileno())
 
@@ -205,19 +263,74 @@ class AudioAddictClient:
                 except Exception:
                     pass
 
+    def _load_session(self):
+        """Load this network's cached session from the add-on profile."""
+        store = self._read_store()
+        session = store["sessions"].get(self.network)
+        if not session or not store.get("listen_key"):
+            return None
+        return {
+            "user_id": session["user_id"],
+            "session_key": session["session_key"],
+            "listen_key": store["listen_key"],
+            "credentials_fingerprint": store.get("credentials_fingerprint"),
+        }
+
+    def _save_session(self, data):
+        """Store a successful login for this network.
+
+        The cache is re-read first so that sessions another process stored
+        for other networks in the meantime are kept. Sessions belonging to
+        different account credentials are dropped.
+        """
+        store = self._read_store()
+        if store.get("credentials_fingerprint") != data.get("credentials_fingerprint"):
+            store = {"sessions": {}}
+        store["credentials_fingerprint"] = data.get("credentials_fingerprint")
+        store["listen_key"] = data.get("listen_key")
+        store["sessions"][self.network] = {
+            "user_id": data.get("user_id"),
+            "session_key": data.get("session_key"),
+        }
+        self._write_store(store)
         self._session = data
 
-    def _clear_session(self):
-        """Forget an invalid/expired session; account credentials are retained."""
+    def _clear_session(self, forget_listen_key=False):
+        """Forget this network's session; account credentials are retained.
+
+        Sessions of other networks stay valid. The listen key is kept unless
+        ``forget_listen_key`` is set, which is used when a listen host has
+        rejected it.
+        """
         self._session = None
         try:
-            if self.session_path.exists():
+            store = self._read_store()
+            store["sessions"].pop(self.network, None)
+            if forget_listen_key:
+                store["listen_key"] = None
+            if store["sessions"] or store.get("listen_key"):
+                self._write_store(store)
+            elif self.session_path.exists():
                 self.session_path.unlink()
         except Exception as exc:
             self._log(
-                f"Unable to remove session cache: {exc}",
+                f"Unable to update session cache: {exc}",
                 xbmc.LOGDEBUG,
             )
+
+    def _listen_key(self):
+        """Return the member's listen key, signing in only if none is cached.
+
+        Any network's login yields the same listen key, so playing a channel
+        on another network does not need a further sign-in.
+        """
+        store = self._read_store()
+        if (
+            store.get("listen_key")
+            and store.get("credentials_fingerprint") == self._credentials_fingerprint()
+        ):
+            return store["listen_key"]
+        return self._ensure_session()["listen_key"]
 
     def _login(self):
         """Create and cache a fresh AudioAddict member session."""
@@ -227,7 +340,7 @@ class AudioAddictClient:
         if not email or not password:
             raise AudioAddictError(self._t(30100))
 
-        url = f"{self.API}/{self.NETWORK}/member_sessions"
+        url = f"{self.API}/{self.network}/member_sessions"
         try:
             response = self.http.post(
                 url,
@@ -284,7 +397,7 @@ class AudioAddictClient:
         data["credentials_fingerprint"] = self._credentials_fingerprint()
 
         self._save_session(data)
-        self._log("New AudioAddict session created and cached")
+        self._log(f"New AudioAddict session created and cached ({self.network})")
         return data
 
     def _ensure_session(self):
@@ -315,7 +428,7 @@ class AudioAddictClient:
         url = (
             path
             if path.startswith("http")
-            else f"{self.API}/{self.NETWORK}{path}"
+            else f"{self.API}/{self.network}{path}"
         )
 
         try:
@@ -355,7 +468,7 @@ class AudioAddictClient:
     def _write(self, method, path, payload=None):
         """Authenticated write request used for favourite synchronisation."""
         session = self._ensure_session()
-        url = f"{self.API}/{self.NETWORK}{path}"
+        url = f"{self.API}/{self.network}{path}"
         headers = {"X-Session-Key": session["session_key"]}
 
         try:
@@ -399,12 +512,43 @@ class AudioAddictClient:
         except ValueError:
             return None
 
+    def networks(self):
+        """Return the available networks as ``[{"key", "name"}]``.
+
+        Names and the active flag come from the API; only networks known to
+        this add-on are offered. If the list cannot be fetched, the built-in
+        table is used so that browsing still works.
+        """
+        try:
+            listed = self._get(f"{self.API}/networks", authenticated=False)
+        except AudioAddictError as exc:
+            self._log(f"Unable to retrieve the network list: {exc}")
+            listed = None
+
+        result = []
+        for item in listed if isinstance(listed, list) else []:
+            if not isinstance(item, dict):
+                continue
+            key = item.get("key")
+            if key in NETWORKS and item.get("active", True):
+                result.append({
+                    "key": key,
+                    "name": str(item.get("name") or NETWORKS[key]["name"]),
+                })
+
+        if not result:
+            result = [
+                {"key": key, "name": value["name"]}
+                for key, value in NETWORKS.items()
+            ]
+        return result
+
     def channel_filters(self):
-        """Return AudioAddict's current DI.FM navigation filters/channels."""
+        """Return the network's current navigation filters/channels."""
         return self._get("/channel_filters")
 
     def favorite_channel_ids(self):
-        """Return the current user's favourite DI.FM channel IDs."""
+        """Return the current user's favourite channel IDs on this network."""
         session = self._ensure_session()
         favourites = self._get(
             f"/members/{session['user_id']}/favorites/channels"
@@ -459,7 +603,7 @@ class AudioAddictClient:
         )
 
     def current_track(self, channel_key, known_track_id=None):
-        """Return Now Playing metadata for one linear DI.FM channel.
+        """Return Now Playing metadata for one linear channel.
 
         The lightweight `/currently_playing` response is always sufficient to
         detect a track change.  Rich `/tracks/{id}` metadata is fetched only
@@ -467,7 +611,10 @@ class AudioAddictClient:
         supplied, as during initial playback).
         """
         try:
-            now_playing = self._get("/currently_playing")
+            # Both metadata endpoints answer without a session. Not signing
+            # in here keeps the background service from creating a session
+            # on every network the user merely listens to.
+            now_playing = self._get("/currently_playing", authenticated=False)
         except AudioAddictError as exc:
             self._log(
                 f"Unable to retrieve currently playing metadata: {exc}",
@@ -496,7 +643,7 @@ class AudioAddictClient:
             result["_details_loaded"] = bool(track_id and track_id == known_track_id)
             if track_id and track_id != known_track_id:
                 try:
-                    details = self._get(f"/tracks/{track_id}")
+                    details = self._get(f"/tracks/{track_id}", authenticated=False)
                     if isinstance(details, dict):
                         result.update(details)
                         result["_details_loaded"] = True
@@ -543,20 +690,25 @@ class AudioAddictClient:
 
     def _playlist_servers(self, channel_key):
         """Resolve the PLS playlist for the selected Premium quality."""
-        session = self._ensure_session()
-        listen_key = session["listen_key"]
         variant = self._quality_variant()
 
-        url = (
-            f"https://listen.{self.DOMAIN}/{variant}/"
-            f"{quote(channel_key)}.pls"
-            f"?listen_key={quote(listen_key)}"
-        )
+        def fetch():
+            url = (
+                f"https://{self.listen_host}/{variant}/"
+                f"{quote(channel_key)}.pls"
+                f"?listen_key={quote(self._listen_key())}"
+            )
+            try:
+                return self._fetch_playlist(url)
+            except (requests.RequestException, ValueError):
+                raise AudioAddictError(self._t(30110))
 
-        try:
-            response = self._fetch_playlist(url)
-        except (requests.RequestException, ValueError):
-            raise AudioAddictError(self._t(30110))
+        response = fetch()
+        if response.status_code in (401, 403):
+            # The cached listen key was rejected: sign in again once.
+            response.close()
+            self._clear_session(forget_listen_key=True)
+            response = fetch()
 
         if response.status_code != 200:
             raise AudioAddictError(

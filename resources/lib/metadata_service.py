@@ -9,7 +9,13 @@ import xbmcgui
 from urllib.parse import urlsplit, urlunsplit
 
 from resources.lib.artwork import cover_fanart
-from resources.lib.client import AudioAddictClient, AudioAddictError
+from resources.lib.client import (
+    DEFAULT_NETWORK,
+    NETWORKS,
+    AudioAddictClient,
+    AudioAddictError,
+    network_name,
+)
 from resources.lib.helpers import image_url
 from resources.lib.state import load_state, update_state_if_current
 
@@ -41,6 +47,7 @@ def update_linear_metadata(client, player, state):
 
     if (
         latest_state.get("mode") != "linear"
+        or latest_state.get("network_key", DEFAULT_NETWORK) != client.network
         or latest_state.get("channel_key") != channel
         or latest_state.get("stream_url") != state.get("stream_url")
         or latest_state.get("playback_instance_id") != state.get("playback_instance_id")
@@ -77,8 +84,9 @@ def update_linear_metadata(client, player, state):
         or current.get("title")
         or channel
     )
-    artist = current.get("display_artist") or "DI.FM"
-    album = f"DI.FM — {state.get('channel_name') or channel}"
+    network = state.get("network_name") or network_name(client.network)
+    artist = current.get("display_artist") or network
+    album = f"{network} — {state.get('channel_name') or channel}"
 
     # Work on Kodi's actual current ListItem. This gives artwork updates
     # the best chance of propagating not only to Estuary but also to
@@ -179,7 +187,8 @@ def update_linear_metadata(client, player, state):
 def main():
     monitor = xbmc.Monitor()
     player = xbmc.Player()
-    client = None
+    # One client per network, created when a channel of it first plays.
+    clients = {}
 
     while not monitor.abortRequested():
         if monitor.waitForAbort(15):
@@ -215,10 +224,14 @@ def main():
                 )
                 continue
 
-            if client is None:
-                client = AudioAddictClient()
+            # State written by single-network releases has no network key.
+            network = state.get("network_key", DEFAULT_NETWORK)
+            if network not in NETWORKS:
+                continue
+            if network not in clients:
+                clients[network] = AudioAddictClient(network)
 
-            update_linear_metadata(client, player, state)
+            update_linear_metadata(clients[network], player, state)
 
         except AudioAddictError as exc:
             xbmc.log(

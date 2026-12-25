@@ -1,6 +1,8 @@
-# DI.FM for Kodi — v1.0.2.5
+# DI.FM for Kodi — v1.0.3.0
 
-Unofficial community DI.FM / AudioAddict music add-on for Kodi.
+Unofficial community DI.FM / AudioAddict music add-on for Kodi. Besides DI.FM
+it covers the other AudioAddict networks: RadioTunes, ROCKRADIO, JAZZRADIO,
+ClassicalRadio and ZenRadio.
 
 ## V1 scope
 
@@ -8,9 +10,10 @@ The V1 deliberately provides a simple linear-radio experience using Kodi's
 native player:
 
 - AudioAddict account login with cached/reused sessions
-- current DI.FM channel list and style filters
+- network selection at the top level, then per network the current channel
+  list and style filters
 - Popular and New views
-- favourites synchronised with the AudioAddict account
+- favourites synchronised with the AudioAddict account, kept per network
 - Premium stream quality selection
 - multiple stream-server fallback
 - dynamic title, artist and track-cover updates
@@ -39,7 +42,7 @@ the add-on does not maintain a local channel catalogue cache.
   and remote controls such as Kore.
 
 `resources/lib/client.py`
-: AudioAddict network client. Handles authentication/session renewal, channel
+: AudioAddict client, one instance per network (`NETWORKS` table). Handles authentication/session renewal, channel
   metadata, favourites and Premium PLS stream resolution.
 
 `resources/lib/artwork.py`
@@ -105,6 +108,21 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.3.0
+
+Multi-network support.
+
+- The top level lists the AudioAddict networks (DI.FM, RadioTunes, ROCKRADIO,
+  JAZZRADIO, ClassicalRadio, ZenRadio); each has the familiar menu below it.
+  "New" is only offered where the network has that section.
+- One account for all networks. The listen key is shared, so playing needs
+  a single sign-in; a session is created per network only when its channel
+  lists or favourites are opened, because session keys are network-bound.
+- Now Playing metadata is fetched without a session.
+- A listen key rejected by a stream host triggers one fresh sign-in.
+- Bookmarks from earlier releases keep working and mean DI.FM.
+- The add-on id and name are unchanged for now.
 
 ### 1.0.2.5
 

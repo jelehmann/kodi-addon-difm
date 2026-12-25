@@ -97,6 +97,10 @@ msgctxt "#30038"
 msgid "Unknown action."
 msgstr "Action inconnue."
 
+msgctxt "#30039"
+msgid "Unknown network."
+msgstr "Réseau inconnu."
+
 msgctxt "#30041"
 msgid "Add to favorites"
 msgstr "Ajouter aux favoris"
@@ -120,8 +124,8 @@ msgstr "Retiré des favoris."
 
 
 msgctxt "#30100"
-msgid "DI.FM account not configured. Open add-on settings and enter your AudioAddict email/password."
-msgstr "Compte DI.FM non configuré. Ouvrez les paramètres de l’extension et saisissez votre e-mail et votre mot de passe AudioAddict."
+msgid "AudioAddict account not configured. Open add-on settings and enter your AudioAddict email/password."
+msgstr "Compte AudioAddict non configuré. Ouvrez les paramètres de l’extension et saisissez votre e-mail et votre mot de passe AudioAddict."
 
 msgctxt "#30101"
 msgid "Unable to contact AudioAddict while signing in."
@@ -160,13 +164,13 @@ msgid "AudioAddict returned invalid data."
 msgstr "AudioAddict a renvoyé des données invalides."
 
 msgctxt "#30110"
-msgid "Unable to retrieve the DI.FM stream playlist."
-msgstr "Impossible de récupérer la playlist de diffusion DI.FM."
+msgid "Unable to retrieve the stream playlist."
+msgstr "Impossible de récupérer la playlist de diffusion."
 
 msgctxt "#30111"
-msgid "DI.FM stream playlist error (HTTP {code})."
-msgstr "Erreur de la playlist de diffusion DI.FM (HTTP {code})."
+msgid "Stream playlist error (HTTP {code})."
+msgstr "Erreur de la playlist de diffusion (HTTP {code})."
 
 msgctxt "#30112"
-msgid "DI.FM did not return any streaming server."
-msgstr "DI.FM n’a renvoyé aucun serveur de diffusion."
+msgid "The service did not return any streaming server."
+msgstr "Le service n’a renvoyé aucun serveur de diffusion."

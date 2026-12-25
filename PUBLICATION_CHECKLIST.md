@@ -1,8 +1,8 @@
-# Kodi publication checklist — DI.FM 1.0.2.5
+# Kodi publication checklist — DI.FM 1.0.3.0
 
 The add-on lives at the repository root. This checklist is a development file: it is marked `export-ignore` in `.gitattributes` and is left out of the package built with `git archive`.
 
-## Implemented in the 1.0.2.5 candidate
+## Implemented in the 1.0.3.0 candidate
 
 - [x] Native Kodi player; English/French localization; account-based Premium streams
 - [x] Cached sessions, renewal after HTTP 401/403, atomic session storage
@@ -14,12 +14,17 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Favorite channel IDs normalized as strings
 - [x] Non-blocking playback startup, ~15 s metadata polling and stream fallback
 - [x] No bundled Python bytecode or source-repository development files in the exported Kodi package
-- [x] `addon.xml` set to 1.0.2.5
+- [x] `addon.xml` set to 1.0.3.0
+- [x] All six AudioAddict networks selectable at the top level, sessions per network
 - [x] Cover images limited by file signature, format and pixel count before decoding
 - [x] Fullscreen background uses the track cover with adaptive gradient sides
 - [x] Sign-in uses API client credentials accepted by `member_sessions`
 
-## Before submitting 1.0.2.5 to Kodi
+## Before submitting 1.0.3.0 to Kodi
+
+- [ ] On every network: browse, play, track cover in fullscreen, add/remove a favourite
+- [ ] Clarify permission to name the other networks (confirmed for DI.FM only)
+- [ ] Decide on add-on id and name now that it covers more than DI.FM
 
 - [ ] Verify the cover/gradient background and track-change transition in fullscreen on the target skins
 - [ ] Confirm `script.module.pil` resolves on every supported platform
