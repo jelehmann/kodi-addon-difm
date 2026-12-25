@@ -48,6 +48,9 @@ DEFAULT_CANVAS = (1920, 1080)
 MAX_CANVAS = (3840, 2160)
 MIN_CANVAS = (1280, 720)
 MAX_COVER_BYTES = 8 * 1024 * 1024
+# Limits checked from the image header, before any pixel data is decoded.
+MAX_COVER_PIXELS = 20 * 1000 * 1000
+ALLOWED_COVER_FORMATS = ("JPEG", "PNG", "WEBP")
 KEEP_FILES = 3
 
 # Neutral dark gradient used when a cover cannot be analysed (OKLab).
@@ -322,10 +325,18 @@ def compose_background(data, canvas_size=DEFAULT_CANVAS, config=CONFIG):
     from PIL import Image
 
     canvas_width, canvas_height = canvas_size
-    cover = Image.open(io.BytesIO(data)).convert("RGB")
-    width, height = cover.size
+    # Image.open() only reads the header. Reject unexpected formats and
+    # oversized images before convert() decodes the pixel data, so a small
+    # download cannot expand into a huge bitmap or reach rarely used decoders.
+    source = Image.open(io.BytesIO(data))
+    if source.format not in ALLOWED_COVER_FORMATS:
+        raise ValueError("Unsupported cover image format")
+    width, height = source.size
     if width <= 0 or height <= 0:
         raise ValueError("Cover has no pixels")
+    if width * height > MAX_COVER_PIXELS:
+        raise ValueError("Cover has too many pixels")
+    cover = source.convert("RGB")
 
     try:
         left_stops, right_stops = analyse_cover(cover, config)

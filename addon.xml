@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.audio.difm" name="DI.FM" version="1.0.2.3" provider-name="Édouard Duliège">
+<addon id="plugin.audio.difm" name="DI.FM" version="1.0.2.4" provider-name="Édouard Duliège">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="script.module.requests" version="2.22.0"/>
@@ -18,7 +18,10 @@
     <license>GPL-3.0-or-later</license>
     <source>https://github.com/edouardduliege/kodi-addon-difm</source>    
     <website>https://www.di.fm/</website>
-    <news>Version 1.0.2.3
+    <news>Version 1.0.2.4
+- Cover images are checked for format and size before decoding.
+
+Version 1.0.2.3
 - Fullscreen background shows the current track cover, centred, with soft colour gradients derived from the cover on both sides.
 
 Version 1.0.2.1
