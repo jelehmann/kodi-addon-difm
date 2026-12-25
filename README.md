@@ -23,11 +23,14 @@ the add-on does not maintain a local channel catalogue cache.
 
 ## Architecture
 
-`default.py`
-: Kodi plugin entry point. Builds directories and resolves a selected station
+`default.py`, `service.py`
+: Thin Kodi entry points that only import and start the modules below.
+
+`resources/lib/plugin.py`
+: Kodi plugin logic. Builds directories and resolves a selected station
   to a linear Premium stream.
 
-`service.py`
+`resources/lib/metadata_service.py`
 : Lightweight background service. While a DI.FM stream is playing, it polls
   Now Playing metadata and updates Kodi's actual playing `ListItem`, allowing
   title/artist/cover changes to propagate to Estuary, the Kodi web interface

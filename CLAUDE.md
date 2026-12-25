@@ -12,15 +12,15 @@ There is no build step, test suite, linter config or dependency manifest. The co
 
 - Syntax check without Kodi: `python -m compileall -q default.py service.py resources` (delete the resulting `__pycache__` afterwards)
 - Export the package (committed content only): `mkdir -p build/plugin.audio.difm && git archive HEAD | tar -x -C build/plugin.audio.difm`
-- Publication validation: `kodi-addon-checker --branch omega build/plugin.audio.difm` (install with `pip install kodi-addon-checker`). The checker requires the folder name to equal the add-on id, so run it on the export, not on the repository root. It currently reports two "complex entry point" warnings for `default.py` and `service.py`.
+- Publication validation: `kodi-addon-checker --branch omega build/plugin.audio.difm` (install with `pip install kodi-addon-checker`). The checker requires the folder name to equal the add-on id, so run it on the export, not on the repository root. It should report no problems and no warnings.
 - Functional testing is manual inside Kodi: install the exported `plugin.audio.difm` folder into Kodi's `addons/` directory (or symlink the repository there under that name) and watch `kodi.log`. All log lines are prefixed `[plugin.audio.difm]`; everything is logged at `LOGDEBUG`, so enable debug logging in Kodi to see anything. `PUBLICATION_CHECKLIST.md` lists the manual scenarios to run before a release.
 
 ## Architecture
 
-Two separate Kodi-launched processes share state through a JSON file in the add-on profile directory:
+`default.py` and `service.py` are thin entry-point stubs (the addon checker warns about entry points longer than 15 lines); keep logic out of them. Two separate Kodi-launched processes share state through a JSON file in the add-on profile directory:
 
-1. **`default.py` (plugin source)** is invoked once per directory listing or action, with routing by the `action` query parameter in `run()`. For `action=play` it resolves a stream URL, writes a fresh playback state (including a new `playback_instance_id` UUID) via `save_state()`, then hands the URL to Kodi's native player with `setResolvedUrl`. It does not wait for track metadata.
-2. **`service.py` (long-running service)** wakes every 15 s. If the state says `mode == "linear"` and Kodi's `getPlayingFile()` equals the stored `stream_url`, it polls Now Playing and mutates Kodi's actual playing `ListItem` through `player.updateInfoTag()`, so title/artist/cover propagate to skins, the web interface and Kore.
+1. **`resources/lib/plugin.py` (plugin source, started by `default.py`)** is invoked once per directory listing or action, with routing by the `action` query parameter in `run()`. For `action=play` it resolves a stream URL, writes a fresh playback state (including a new `playback_instance_id` UUID) via `save_state()`, then hands the URL to Kodi's native player with `setResolvedUrl`. It does not wait for track metadata.
+2. **`resources/lib/metadata_service.py` (long-running service, started by `service.py`)** wakes every 15 s. If the state says `mode == "linear"` and Kodi's `getPlayingFile()` equals the stored `stream_url`, it polls Now Playing and mutates Kodi's actual playing `ListItem` through `player.updateInfoTag()`, so title/artist/cover propagate to skins, the web interface and Kore.
 
 Because a user can switch stations while the service is mid-poll, `update_linear_metadata()` re-reads the state and re-checks `getPlayingFile()` several times before writing, and persists results only through `update_state_if_current()`, which compares `stream_url`, `channel_key` and `playback_instance_id` under the lock. Keep these guards intact when changing the service: they are what prevents stale metadata from a previous playback overwriting a new one.
 
@@ -37,7 +37,7 @@ The channel directory is fetched from `/channel_filters` on every listing; there
 
 ## Conventions
 
-- **Errors**: raise `AudioAddictError` with an already-localized message for anything the user should see; `default.py` shows it in a dialog. Any other exception is shown as a generic error (string 30031) with details only in the log.
+- **Errors**: raise `AudioAddictError` with an already-localized message for anything the user should see; `plugin.py` shows it in a dialog. Any other exception is shown as a generic error (string 30031) with details only in the log.
 - **Logging**: use `xbmc.LOGDEBUG` only, as the Kodi add-on rules require; no `LOGINFO`/`LOGWARNING`/`LOGERROR` and no `print()`. Never log full URLs. They can contain the listen key in the query string, so pass them through `_safe_url_for_log()` / `safe_url_for_log()` first.
 - **Localization**: every user-facing string goes through `getLocalizedString()` and must be added to both `resources/language/resource.language.en_gb/strings.po` and `resource.language.fr_fr/strings.po`. IDs must stay within 30000–30999, the range Kodi reserves for plugins. Existing ranges: 30000–30006 settings, 30010–30015 root menu, 30030–30038 plugin errors, 30041–30045 favourites, 30100–30112 client errors. In the `en_gb` file `msgstr` stays empty; in other languages `msgid` keeps the English text and `msgstr` holds the translation.
 - **IDs**: channel and favourite IDs are compared as strings throughout (`str(channel["id"])`); they are converted to `int` only when calling the favourite write endpoints.
