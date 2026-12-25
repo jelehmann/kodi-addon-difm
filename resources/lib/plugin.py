@@ -74,12 +74,17 @@ def add_action(label, action, **kwargs):
     )
 
 
+def by_name(item):
+    """Sort key that tolerates missing or non-text names."""
+    return str(item.get("name") or "").lower()
+
+
 def add_channel(channel, favorite_ids=None):
     key = channel.get("key")
-    cid = str(channel.get("id")) if channel.get("id") is not None else ""
-    name = channel.get("name") or key
-    if not key:
+    if not isinstance(key, str) or not key:
         return
+    cid = str(channel.get("id")) if channel.get("id") is not None else ""
+    name = str(channel.get("name") or key)
 
     art, fanart = channel_images(channel)
 
@@ -133,7 +138,7 @@ def root(client):
     """Top level: one folder per AudioAddict network, then the settings."""
     for network in client.networks():
         add_folder(network["name"], "network", network=network["key"])
-    add_folder(t(30013), "settings")
+    add_action(t(30013), "settings")
     finish()
 
 
@@ -174,7 +179,7 @@ def list_filter(client, key):
     favs = favorite_ids(client)
     for c in sorted(
         target.get("channels") or [],
-        key=lambda x: (x.get("name") or "").lower(),
+        key=by_name,
     ):
         add_channel(c, favs)
     finish("songs")
@@ -185,15 +190,16 @@ def list_styles(client):
         f for f in client.channel_filters()
         if f.get("genre") is True and f.get("display", True)
     ]
-    fs.sort(
-        key=lambda f: (
-            f.get("position", 999),
-            (f.get("name") or "").lower(),
-        )
-    )
+    def position(item):
+        value = item.get("position")
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return value
+        return 999
+
+    fs.sort(key=lambda f: (position(f), by_name(f)))
     for f in fs:
         add_folder(
-            f.get("name") or f.get("key"),
+            str(f.get("name") or f.get("key") or ""),
             "style",
             art=image_url((f.get("images") or {}).get("compact")),
             filter_id=str(f.get("id")),
@@ -215,7 +221,7 @@ def list_style(client, filter_id):
     favs = favorite_ids(client)
     for c in sorted(
         target.get("channels") or [],
-        key=lambda x: (x.get("name") or "").lower(),
+        key=by_name,
     ):
         add_channel(c, favs)
     finish("songs")
@@ -234,17 +240,16 @@ def list_favorites(client):
     else:
         for c in sorted(
             channels,
-            key=lambda x: (x.get("name") or "").lower(),
+            key=by_name,
         ):
             add_channel(c, favs)
     finish("songs")
 
 
 def change_favorite(client, channel_id, add):
-    if not channel_id:
-        raise AudioAddictError(
-            t(30036)
-        )
+    # Channel ids are numeric; anything else cannot come from our own menus.
+    if not channel_id or not str(channel_id).isdigit():
+        raise AudioAddictError(t(30036))
 
     if add:
         client.add_favorite(int(channel_id))
@@ -323,10 +328,9 @@ def run():
         NETWORK = requested
 
         if action == "settings":
+            # A plain action item: nothing is listed, so the user stays in
+            # the menu they came from instead of landing in an empty folder.
             ADDON.openSettings()
-            xbmcplugin.endOfDirectory(
-                HANDLE, succeeded=True, cacheToDisc=False
-            )
             return
 
         if action == "noop":
@@ -342,10 +346,14 @@ def run():
                     t(30030),
                 )
                 ADDON.openSettings()
-                xbmcplugin.endOfDirectory(
-                    HANDLE, succeeded=True, cacheToDisc=False
-                )
-                return
+                # Read the settings afresh: show the networks if the account
+                # is configured now, otherwise leave without an empty list.
+                client = AudioAddictClient(NETWORK)
+                if not client.has_credentials():
+                    xbmcplugin.endOfDirectory(
+                        HANDLE, succeeded=False, cacheToDisc=False
+                    )
+                    return
             root(client)
 
         elif action == "network":

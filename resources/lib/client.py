@@ -16,6 +16,8 @@ import tempfile
 from pathlib import Path
 from urllib.parse import quote, urlsplit, urlunsplit, urljoin
 
+import time
+
 import requests
 import xbmc
 import xbmcaddon
@@ -24,7 +26,13 @@ import hashlib
 import socket
 import ipaddress
 
+from resources.lib.state import take_confirmed_stream_host
+
 ADDON_ID = "plugin.audio.difm"
+
+# How long the channel catalogue of a network is reused before it is fetched
+# again. Browsing loads the same large document for every menu and list.
+CATALOGUE_TTL = 300
 
 
 class AudioAddictError(RuntimeError):
@@ -83,6 +91,7 @@ class AudioAddictClient:
         os.makedirs(profile, exist_ok=True)
 
         self.session_path = Path(profile) / "session.json"
+        self.catalogue_dir = Path(profile) / "catalogue"
         self.http = requests.Session()
         version = self.addon.getAddonInfo("version")
         self.http.headers.update({
@@ -230,38 +239,42 @@ class AudioAddictClient:
             self._log(f"Unable to read session cache: {exc}")
         return empty
 
-    def _write_store(self, store):
-        """Persist the session cache atomically with private permissions."""
+    def _write_json_atomic(self, path, payload):
+        """Write JSON through a temporary file created with private permissions."""
         temp_path = None
         try:
             fd, name = tempfile.mkstemp(
-                dir=self.session_path.parent,
-                prefix=f".{self.session_path.name}.",
+                dir=path.parent,
+                prefix=f".{path.name}.",
                 suffix=".tmp",
             )
             temp_path = Path(name)
 
-            # mkstemp() creates the file with mode 0600 on POSIX, so the
-            # session/listen keys are never briefly exposed before chmod.
+            # mkstemp() creates the file with mode 0600 on POSIX, so session
+            # and listen keys are never briefly exposed before a chmod.
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                json.dump(store, handle, indent=2)
+                json.dump(payload, handle)
                 handle.flush()
                 os.fsync(handle.fileno())
 
-            os.replace(temp_path, self.session_path)
+            os.replace(temp_path, path)
             temp_path = None
-
-        except Exception as exc:
-            self._log(
-                f"Unable to save session cache: {exc}",
-                xbmc.LOGDEBUG,
-            )
         finally:
             if temp_path is not None and temp_path.exists():
                 try:
                     temp_path.unlink()
                 except Exception:
                     pass
+
+    def _write_store(self, store):
+        """Persist the session cache atomically with private permissions."""
+        try:
+            self._write_json_atomic(self.session_path, store)
+        except Exception as exc:
+            self._log(
+                f"Unable to save session cache: {exc}",
+                xbmc.LOGDEBUG,
+            )
 
     def _load_session(self):
         """Load this network's cached session from the add-on profile."""
@@ -364,6 +377,10 @@ class AudioAddictClient:
                 message = f"{message} {self._t(30103).format(retry=retry)}"
             raise AudioAddictError(message)
 
+        if response.status_code == 422:
+            # The API's answer to a wrong email or password.
+            raise AudioAddictError(self._t(30113))
+
         if response.status_code not in (200, 201):
             raise AudioAddictError(
                 self._t(30104).format(code=response.status_code)
@@ -372,6 +389,9 @@ class AudioAddictClient:
         try:
             body = response.json()
         except ValueError:
+            raise AudioAddictError(self._t(30105))
+
+        if not isinstance(body, dict):
             raise AudioAddictError(self._t(30105))
 
         member = (
@@ -543,9 +563,68 @@ class AudioAddictClient:
             ]
         return result
 
+    def _catalogue(self, name):
+        """Return a public catalogue list, cached briefly in the profile.
+
+        ``/channel_filters`` and ``/channels`` answer without a session and
+        are identical for every member, so they need no sign-in and can be
+        reused for a few minutes. A copy that is too old is still used when
+        the API cannot be reached. Anything that is not a list is rejected
+        and never cached.
+        """
+        cache_path = self.catalogue_dir / f"{self.network}_{name}.json"
+        cached = None
+        try:
+            if cache_path.exists():
+                stored = json.loads(cache_path.read_text(encoding="utf-8"))
+                if isinstance(stored, dict) and isinstance(stored.get("data"), list):
+                    cached = stored["data"]
+                    age = time.time() - float(stored.get("saved_at", 0))
+                    if 0 <= age < CATALOGUE_TTL:
+                        return cached
+        except Exception as exc:
+            self._log(f"Unable to read catalogue cache: {exc}")
+            cached = None
+
+        try:
+            data = self._get(f"/{name}", authenticated=False)
+            if not isinstance(data, list):
+                raise AudioAddictError(self._t(30109))
+        except AudioAddictError:
+            if cached is not None:
+                self._log(f"Using an expired {name} catalogue; refresh failed")
+                return cached
+            raise
+
+        try:
+            os.makedirs(self.catalogue_dir, exist_ok=True)
+            self._write_json_atomic(
+                cache_path, {"saved_at": time.time(), "data": data}
+            )
+        except Exception as exc:
+            self._log(f"Unable to write catalogue cache: {exc}")
+        return data
+
     def channel_filters(self):
-        """Return the network's current navigation filters/channels."""
-        return self._get("/channel_filters")
+        """Return the network's navigation filters with their channels.
+
+        The result is normalised: only dict entries are kept, and every
+        filter carries a ``channels`` list of dicts, so callers do not have
+        to defend against malformed API data.
+        """
+        filters = []
+        for item in self._catalogue("channel_filters"):
+            if not isinstance(item, dict):
+                continue
+            entry = dict(item)
+            channels = entry.get("channels")
+            entry["channels"] = [
+                channel
+                for channel in (channels if isinstance(channels, list) else [])
+                if isinstance(channel, dict)
+            ]
+            filters.append(entry)
+        return filters
 
     def favorite_channel_ids(self):
         """Return the current user's favourite channel IDs on this network."""
@@ -567,7 +646,7 @@ class AudioAddictClient:
     def favorite_channels(self):
         """Return rich channel objects for the user's favourites."""
         ids = self.favorite_channel_ids()
-        channels = self._get("/channels", authenticated=False)
+        channels = self._catalogue("channels")
         by_id = {
             str(channel.get("id")): channel
             for channel in channels
@@ -733,6 +812,20 @@ class AudioAddictClient:
     def resolve_stream(self, channel_key):
         """Return a playable linear stream URL, with bounded probing."""
         servers = self._playlist_servers(channel_key)
+
+        # Fast path: if the previous playback on this network was seen
+        # running by the background service, reuse that stream host without
+        # probing. The confirmation is consumed here, so a start that never
+        # gets confirmed (the server failed) is followed by a probed start.
+        trusted_host = take_confirmed_stream_host(self.network)
+        if trusted_host:
+            for server in servers:
+                if urlsplit(server).netloc.lower() == trusted_host:
+                    self._log(
+                        "Using the previously confirmed stream host without "
+                        f"probing: {self._safe_url_for_log(server)}"
+                    )
+                    return server, len(servers)
 
         # Keep startup responsive: probe at most the first two playlist
         # candidates with short streamed GET requests. A network error or

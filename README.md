@@ -1,4 +1,4 @@
-# DI.FM for Kodi — v1.0.3.0
+# DI.FM for Kodi — v1.0.3.1
 
 Unofficial community DI.FM / AudioAddict music add-on for Kodi. Besides DI.FM
 it covers the other AudioAddict networks: RadioTunes, ROCKRADIO, JAZZRADIO,
@@ -23,8 +23,8 @@ native player:
 - English and French localisation
 - no custom player UI
 
-The channel directory is fetched from AudioAddict when its Kodi view is opened;
-the add-on does not maintain a local channel catalogue cache.
+The channel directory of a network is fetched from AudioAddict when one of its
+Kodi views is opened and reused for five minutes; it needs no sign-in.
 
 ## Architecture
 
@@ -36,10 +36,11 @@ the add-on does not maintain a local channel catalogue cache.
   to a linear Premium stream.
 
 `resources/lib/metadata_service.py`
-: Lightweight background service. While a DI.FM stream is playing, it polls
-  Now Playing metadata and updates Kodi's actual playing `ListItem`, allowing
-  title/artist/cover changes to propagate to Estuary, the Kodi web interface
-  and remote controls such as Kore.
+: Lightweight background service. When a stream of this add-on starts, and
+  then at the end of each track, it fetches Now Playing metadata and updates
+  Kodi's actual playing `ListItem`, allowing title/artist/cover changes to
+  propagate to Estuary, the Kodi web interface and remote controls such as
+  Kore.
 
 `resources/lib/client.py`
 : AudioAddict client, one instance per network (`NETWORKS` table). Handles authentication/session renewal, channel
@@ -108,6 +109,36 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.3.1
+
+Fixes
+
+- A wrong email or password is reported as such instead of "sign-in failed
+  (HTTP 422)".
+- Unexpected API data (wrong JSON shapes) no longer ends in the generic error
+  dialog; malformed entries are skipped and invalid answers are reported.
+- A malformed favourite id gets its specific message.
+- "Settings" is an action instead of a folder, so closing the dialog no
+  longer leaves an empty directory. After entering the account on first
+  start, the networks are shown right away.
+- A square channel image is no longer stretched in fullscreen: when a track
+  has no cover it is composed the same way as a cover, and it is not used
+  as the initial background.
+
+Optimisations
+
+- The service reacts to the start of a playback and fetches the first track
+  data at once instead of up to 15 seconds later.
+- While playing, the next request is scheduled for the end of the current
+  track (between 10 and 120 seconds) instead of every 15 seconds.
+- Channel catalogues are fetched without a session and cached for five
+  minutes.
+- A stream host that was seen playing is reused for the next start on that
+  network without probing; if that start is not confirmed, the following
+  one probes again.
+- Title, artist and small cover are shown before the fullscreen background
+  has been composed.
 
 ### 1.0.3.0
 

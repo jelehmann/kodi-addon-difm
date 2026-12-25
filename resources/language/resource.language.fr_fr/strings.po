@@ -174,3 +174,7 @@ msgstr "Erreur de la playlist de diffusion (HTTP {code})."
 msgctxt "#30112"
 msgid "The service did not return any streaming server."
 msgstr "Le service n’a renvoyé aucun serveur de diffusion."
+
+msgctxt "#30113"
+msgid "AudioAddict did not accept the email or password. Check them in the add-on settings."
+msgstr "AudioAddict n’a pas accepté l’e-mail ou le mot de passe. Vérifiez-les dans les paramètres de l’extension."

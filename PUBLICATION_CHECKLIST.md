@@ -1,8 +1,8 @@
-# Kodi publication checklist — DI.FM 1.0.3.0
+# Kodi publication checklist — DI.FM 1.0.3.1
 
 The add-on lives at the repository root. This checklist is a development file: it is marked `export-ignore` in `.gitattributes` and is left out of the package built with `git archive`.
 
-## Implemented in the 1.0.3.0 candidate
+## Implemented in the 1.0.3.1 candidate
 
 - [x] Native Kodi player; English/French localization; account-based Premium streams
 - [x] Cached sessions, renewal after HTTP 401/403, atomic session storage
@@ -12,15 +12,22 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Authenticated redirects disabled and playlist URL validation strengthened
 - [x] Controlled retry of transient track detail failures
 - [x] Favorite channel IDs normalized as strings
-- [x] Non-blocking playback startup, ~15 s metadata polling and stream fallback
+- [x] Non-blocking playback startup, metadata fetched at start and at track end, stream fallback
 - [x] No bundled Python bytecode or source-repository development files in the exported Kodi package
-- [x] `addon.xml` set to 1.0.3.0
+- [x] `addon.xml` set to 1.0.3.1
+- [x] Clear wrong-password message; malformed API data handled
+- [x] Catalogue cache (5 min), confirmed stream host reused without probing
 - [x] All six AudioAddict networks selectable at the top level, sessions per network
 - [x] Cover images limited by file signature, format and pixel count before decoding
 - [x] Fullscreen background uses the track cover with adaptive gradient sides
 - [x] Sign-in uses API client credentials accepted by `member_sessions`
 
-## Before submitting 1.0.3.0 to Kodi
+## Before submitting 1.0.3.1 to Kodi
+
+- [ ] Settings entry: dialog opens and Kodi stays in the menu
+- [ ] First start without account: after entering it the networks appear
+- [ ] Title/cover appear within a few seconds of a channel start, and change at track end
+- [ ] Second channel start on the same network is quicker; a failed start is followed by a normal one
 
 - [ ] On every network: browse, play, track cover in fullscreen, add/remove a favourite
 - [ ] Clarify permission to name the other networks (confirmed for DI.FM only)

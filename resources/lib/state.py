@@ -187,6 +187,76 @@ def update_state_if_current(stream_url, channel_key, updates, playback_instance_
         return False
 
 
+def _stream_hosts_path():
+    return _state_path().with_name("stream_hosts.json")
+
+
+def confirm_stream_host(network, stream_url):
+    """Record that a stream from this host was seen playing on a network.
+
+    The plugin may then start the next channel of that network from the
+    same host without probing it first.
+    """
+    try:
+        from urllib.parse import urlsplit
+
+        host = urlsplit(str(stream_url)).netloc.lower()
+        if not network or not host:
+            return
+        path = _stream_hosts_path()
+        with _state_lock():
+            data = _read_json_dict(path)
+            data[str(network)] = {"host": host, "confirmed_at": int(time.time())}
+            _write_state_atomic(path, data)
+    except Exception as exc:
+        xbmc.log(
+            f"[plugin.audio.difm] unable to record stream host: {exc!r}",
+            xbmc.LOGDEBUG,
+        )
+
+
+def take_confirmed_stream_host(network, max_age=12 * 3600):
+    """Return and forget the confirmed stream host of a network, or None.
+
+    Forgetting it on use means each confirmation covers exactly one start
+    without probing; the next one needs a new confirmation.
+    """
+    try:
+        path = _stream_hosts_path()
+        if not path.exists():
+            return None
+        with _state_lock():
+            data = _read_json_dict(path)
+            entry = data.pop(str(network), None)
+            if entry is None:
+                return None
+            _write_state_atomic(path, data)
+        if not isinstance(entry, dict) or not entry.get("host"):
+            return None
+        age = time.time() - float(entry.get("confirmed_at", 0))
+        if not 0 <= age <= max_age:
+            return None
+        return str(entry["host"])
+    except Exception as exc:
+        xbmc.log(
+            f"[plugin.audio.difm] unable to read stream host: {exc!r}",
+            xbmc.LOGDEBUG,
+        )
+        return None
+
+
+def _read_json_dict(path):
+    """Read a JSON object from ``path``; anything else yields an empty dict."""
+    try:
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
 def _write_state_atomic(path, data):
     """Atomically replace the playback state file."""
     temp_path = None

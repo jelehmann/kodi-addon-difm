@@ -67,8 +67,11 @@ def music_listitem(
         art["thumb"] = channel_art
         art["icon"] = channel_art
 
-    if channel_fanart or channel_art:
-        art["fanart"] = channel_fanart or channel_art
+    # Only a genuinely wide channel image is used as the first fullscreen
+    # background. A square one would be stretched or cropped by the skin; the
+    # background service replaces it within moments with a composed image.
+    if channel_fanart and channel_fanart != channel_art:
+        art["fanart"] = channel_fanart
 
     if art:
         item.setArt(art)

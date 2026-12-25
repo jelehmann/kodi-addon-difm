@@ -174,3 +174,7 @@ msgstr ""
 msgctxt "#30112"
 msgid "The service did not return any streaming server."
 msgstr ""
+
+msgctxt "#30113"
+msgid "AudioAddict did not accept the email or password. Check them in the add-on settings."
+msgstr ""
