@@ -123,6 +123,14 @@ msgstr "Retiré des favoris."
 
 
 
+msgctxt "#30050"
+msgid "Stream interrupted. Reconnecting ({attempt}/{total})…"
+msgstr "Flux interrompu. Reconnexion ({attempt}/{total})…"
+
+msgctxt "#30051"
+msgid "The connection to {channel} was lost and could not be restored after {total} attempts. Playback has been stopped. Check your internet connection or try again later."
+msgstr "La connexion à {channel} a été perdue et n’a pas pu être rétablie après {total} tentatives. La lecture a été arrêtée. Vérifiez votre connexion Internet ou réessayez plus tard."
+
 msgctxt "#30100"
 msgid "AudioAddict account not configured. Open add-on settings and enter your AudioAddict email/password."
 msgstr "Compte AudioAddict non configuré. Ouvrez les paramètres de l’extension et saisissez votre e-mail et votre mot de passe AudioAddict."

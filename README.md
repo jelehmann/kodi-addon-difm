@@ -1,4 +1,4 @@
-# DI.FM for Kodi — v1.0.3.2
+# DI.FM for Kodi — v1.0.3.3
 
 Unofficial community DI.FM / AudioAddict music add-on for Kodi. Besides DI.FM
 it covers the other AudioAddict networks: RadioTunes, ROCKRADIO, JAZZRADIO,
@@ -109,6 +109,18 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.3.3
+
+- A stream that ends by itself (connection lost, server maintenance) is
+  started again on the same channel instead of Kodi moving on to the next
+  channel of the list. After 10 failed attempts in a row (about four
+  minutes) the add-on stops trying and says so in a dialog.
+- For that, the other channels of the add-on are taken out of Kodi's music
+  queue once a channel plays, so "next"/"previous" in the player no longer
+  jump to the neighbouring channels.
+- Title and cover no longer stay empty when Kodi starts a queued channel by
+  itself.
 
 ### 1.0.3.2
 

@@ -25,28 +25,44 @@ The add-on lives at the repository root. This checklist is a development file: i
 
 ## Before submitting 1.0.3.2 to Kodi
 
-- [ ] Before testing, switch on debug logging in Kodi: Settings → System → Logging → "Enable debug logging" (the Settings level must be "Advanced" or "Expert" for the Logging section to show). The add-on logs at debug level only, so without it `kodi.log` contains none of its `[plugin.audio.difm]` lines. Switch it off again afterwards.
-- [ ] Restart Kodi before the test run so that `kodi.log` starts empty (the previous run is kept as `kodi.old.log`); on Windows the file is in `%APPDATA%\Kodi\`
-- [ ] Quality setting: the three codec labels show, a previously chosen quality is still selected, and each option plays
-- [ ] Settings entry: dialog opens and Kodi stays in the menu
-- [ ] First start without account: after entering it the networks appear
-- [ ] Title/cover appear within a few seconds of a channel start, and change at track end
-- [ ] Second channel start on the same network is quicker; a failed start is followed by a normal one
+- [x] Before testing, switch on debug logging in Kodi: Settings → System → Logging → "Enable debug logging" (the Settings level must be "Advanced" or "Expert" for the Logging section to show). The add-on logs at debug level only, so without it `kodi.log` contains none of its `[plugin.audio.difm]` lines. Switch it off again afterwards.
 
-- [ ] On every network: browse, play, track cover in fullscreen, add/remove a favourite
-- [ ] Clarify permission to name the other networks (confirmed for DI.FM only)
+- [x] Restart Kodi before the test run so that `kodi.log` starts empty (the previous run is kept as `kodi.old.log`); on Windows the file is in `%APPDATA%\Kodi\`
+
+- [x] Quality setting: the three codec labels show, a previously chosen quality is still selected, and each option plays
+
+- [x] Settings entry: dialog opens and Kodi stays in the menu
+
+- [ ] First start without account: after entering it the networks appear
+
+- [x] Title/cover appear within a few seconds of a channel start, and change at track end
+
+- [x] Second channel start on the same network is quicker; a failed start is followed by a normal one
+
+- [x] On every network: browse, play, track cover in fullscreen, add/remove a favourite
+
+- [ ] **Important**: Clarify permission to name the other networks (confirmed for DI.FM only)
+
 - [ ] Decide on add-on id and name now that it covers more than DI.FM
 
-- [ ] Verify the cover/gradient background and track-change transition in fullscreen on the target skins
+- [x] Verify the cover/gradient background and track-change transition in fullscreen on the target skins
+
 - [ ] Confirm `script.module.pil` resolves on every supported platform
 
-- [ ] Confirm clean upgrade from the currently installed DI.FM release
-- [ ] Play multiple stations and verify metadata/artwork updates
-- [ ] Test add/remove favorites and context-menu status
-- [ ] Test stop/restart and switching quickly between streams
-- [ ] Check `kodi.log` for unexpected errors: no `error` lines naming `plugin.audio.difm`, no Python traceback, and read the `[plugin.audio.difm]` debug lines for mismatches, fallbacks and rejected stream probes
-- [ ] Run the official Kodi addon-checker on the exported `plugin.audio.difm` folder
-- [ ] Confirm Kodi package contains `LICENSE.txt` but no `PUBLICATION_CHECKLIST.md`
+- [x] Confirm clean upgrade from the currently installed DI.FM release
+
+- [x] Play multiple stations and verify metadata/artwork updates
+
+- [x] Test add/remove favorites and context-menu status
+
+- [x] Test stop/restart and switching quickly between streams
+
+- [x] Check `kodi.log` for unexpected errors: no `error` lines naming `plugin.audio.difm`, no Python traceback, and read the `[plugin.audio.difm]` debug lines for mismatches, fallbacks and rejected stream probes
+
+- [x] Run the official Kodi addon-checker on the exported `plugin.audio.difm` folder
+
+- [x] Confirm Kodi package contains `LICENSE.txt` but no `PUBLICATION_CHECKLIST.md`
+
 - [ ] Submit a new PR from an up-to-date `upstream/omega` branch
 
 ## Deferred
@@ -56,3 +72,5 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [ ] Temporary network outage/recovery tests
 - [ ] Dynamic changes of credentials while service is active (not necessary for V1)
 - [ ] Optional V2 features: interactive controls, sleep timer, track-level progress
+
+

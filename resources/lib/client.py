@@ -808,8 +808,14 @@ class AudioAddictClient:
 
         return servers
 
-    def resolve_stream(self, channel_key):
-        """Return a playable linear stream URL, with bounded probing."""
+    def resolve_stream(self, channel_key, require_probe=False):
+        """Return a playable linear stream URL, with bounded probing.
+
+        With ``require_probe`` only a server that answered a probe with 2xx
+        is returned; anything less raises. The background service uses this
+        when it reconnects, so that Kodi is not asked to open a stream while
+        the connection or the service is down.
+        """
         servers = self._playlist_servers(channel_key)
 
         # Fast path: if the previous playback on this network was seen
@@ -817,7 +823,7 @@ class AudioAddictClient:
         # probing. The confirmation is consumed here, so a start that never
         # gets confirmed (the server failed) is followed by a probed start.
         trusted_host = take_confirmed_stream_host(self.network)
-        if trusted_host:
+        if trusted_host and not require_probe:
             for server in servers:
                 if urlsplit(server).netloc.lower() == trusted_host:
                     self._log(
@@ -861,6 +867,10 @@ class AudioAddictClient:
             finally:
                 if response is not None:
                     response.close()
+
+        if require_probe:
+            self._log("No streaming server answered the probe")
+            raise AudioAddictError(self._t(30110))
 
         # A timeout/connection failure does not prove Kodi cannot play the
         # stream. Let Kodi try the first inconclusive candidate.

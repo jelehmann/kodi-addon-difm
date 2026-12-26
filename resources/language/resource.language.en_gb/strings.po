@@ -123,6 +123,14 @@ msgstr ""
 
 
 
+msgctxt "#30050"
+msgid "Stream interrupted. Reconnecting ({attempt}/{total})…"
+msgstr ""
+
+msgctxt "#30051"
+msgid "The connection to {channel} was lost and could not be restored after {total} attempts. Playback has been stopped. Check your internet connection or try again later."
+msgstr ""
+
 msgctxt "#30100"
 msgid "AudioAddict account not configured. Open add-on settings and enter your AudioAddict email/password."
 msgstr ""
