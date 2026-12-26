@@ -33,15 +33,15 @@ msgid "Audio quality"
 msgstr ""
 
 msgctxt "#30004"
-msgid "Medium — AAC-HE 64 kb/s"
+msgid "AAC-HE 64 kb/s"
 msgstr ""
 
 msgctxt "#30005"
-msgid "High — AAC 128 kb/s"
+msgid "AAC 128 kb/s"
 msgstr ""
 
 msgctxt "#30006"
-msgid "Ultra — MP3 320 kb/s"
+msgid "MP3 320 kb/s"
 msgstr ""
 
 msgctxt "#30010"

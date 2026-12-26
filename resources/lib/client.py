@@ -71,10 +71,12 @@ class AudioAddictClient:
     BASIC_USER = "ephemeron"
     BASIC_PASSWORD = "dayeiph0ne@pp"
 
+    # The keys are the values stored by the "quality" setting; the labels
+    # shown to the user are strings 30004-30006.
     QUALITY_MAP = {
-        "AAC-HE 64 kb/s": "premium_medium",  # AAC-HE 64 kb/s
-        "AAC 128 kb/s": "premium",           # AAC 128 kb/s
-        "MP3 320 kb/s": "premium_high",     # MP3 320 kb/s
+        "Medium": "premium_medium",  # AAC-HE 64 kb/s
+        "High": "premium",           # AAC 128 kb/s
+        "Ultra": "premium_high",     # MP3 320 kb/s
     }
 
     def __init__(self, network=DEFAULT_NETWORK):

@@ -69,9 +69,9 @@ cached session and performs one fresh login automatically.
 
 ## Premium quality mapping
 
-- Medium → `premium_medium` → AAC-HE 64 kb/s
-- High → `premium` → AAC 128 kb/s
-- Ultra → `premium_high` → MP3 320 kb/s
+- AAC-HE 64 kb/s → stored as `Medium` → `premium_medium`
+- AAC 128 kb/s → stored as `High` → `premium`
+- MP3 320 kb/s → stored as `Ultra` → `premium_high`
 
 Changing this setting affects the next time a stream is opened. V1 does not
 interrupt/restart an already playing stream when the quality setting changes.
