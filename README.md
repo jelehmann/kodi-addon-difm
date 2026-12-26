@@ -1,4 +1,4 @@
-# DI.FM for Kodi — v1.0.3.1
+# DI.FM for Kodi — v1.0.3.2
 
 Unofficial community DI.FM / AudioAddict music add-on for Kodi. Besides DI.FM
 it covers the other AudioAddict networks: RadioTunes, ROCKRADIO, JAZZRADIO,
@@ -109,6 +109,14 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.3.2
+
+- The quality setting shows the codec (AAC-HE 64 kb/s, AAC 128 kb/s,
+  MP3 320 kb/s) instead of Medium / High / Ultra. The stored values are
+  unchanged, so existing installs keep their selection.
+- Network display names used in titles and track texts: DI.FM, RadioTunes,
+  RockRadio, JazzRadio, ClassicalRadio, ZenRadio.
 
 ### 1.0.3.1
 

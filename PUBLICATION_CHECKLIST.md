@@ -1,8 +1,8 @@
-# Kodi publication checklist — DI.FM 1.0.3.1
+# Kodi publication checklist — DI.FM 1.0.3.2
 
 The add-on lives at the repository root. This checklist is a development file: it is marked `export-ignore` in `.gitattributes` and is left out of the package built with `git archive`.
 
-## Implemented in the 1.0.3.1 candidate
+## Implemented in the 1.0.3.2 candidate
 
 - [x] Native Kodi player; English/French localization; account-based Premium streams
 - [x] Cached sessions, renewal after HTTP 401/403, atomic session storage
@@ -14,7 +14,8 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Favorite channel IDs normalized as strings
 - [x] Non-blocking playback startup, metadata fetched at start and at track end, stream fallback
 - [x] No bundled Python bytecode or source-repository development files in the exported Kodi package
-- [x] `addon.xml` set to 1.0.3.1
+- [x] `addon.xml` set to 1.0.3.2
+- [x] Quality options labelled by codec; stored values unchanged
 - [x] Clear wrong-password message; malformed API data handled
 - [x] Catalogue cache (5 min), confirmed stream host reused without probing
 - [x] All six AudioAddict networks selectable at the top level, sessions per network
@@ -22,10 +23,11 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Fullscreen background uses the track cover with adaptive gradient sides
 - [x] Sign-in uses API client credentials accepted by `member_sessions`
 
-## Before submitting 1.0.3.1 to Kodi
+## Before submitting 1.0.3.2 to Kodi
 
 - [ ] Before testing, switch on debug logging in Kodi: Settings → System → Logging → "Enable debug logging" (the Settings level must be "Advanced" or "Expert" for the Logging section to show). The add-on logs at debug level only, so without it `kodi.log` contains none of its `[plugin.audio.difm]` lines. Switch it off again afterwards.
 - [ ] Restart Kodi before the test run so that `kodi.log` starts empty (the previous run is kept as `kodi.old.log`); on Windows the file is in `%APPDATA%\Kodi\`
+- [ ] Quality setting: the three codec labels show, a previously chosen quality is still selected, and each option plays
 - [ ] Settings entry: dialog opens and Kodi stays in the menu
 - [ ] First start without account: after entering it the networks appear
 - [ ] Title/cover appear within a few seconds of a channel start, and change at track end

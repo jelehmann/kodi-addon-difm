@@ -45,7 +45,7 @@ DEFAULT_NETWORK = "di"
 # fixed here on purpose: playlist requests carry the listen key, so they are
 # only ever sent to these hosts, never to a host named by an API response.
 NETWORKS = {
-    "di":               {"name": "Digitally Imported DI.FM",    "listen_host": "listen.di.fm"},
+    "di":               {"name": "DI.FM",                       "listen_host": "listen.di.fm"},
     "radiotunes":       {"name": "RadioTunes",                  "listen_host": "listen.radiotunes.com"},
     "rockradio":        {"name": "RockRadio",                   "listen_host": "listen.rockradio.com"},
     "jazzradio":        {"name": "JazzRadio",                   "listen_host": "listen.jazzradio.com"},
