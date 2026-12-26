@@ -4,7 +4,7 @@ The add-on lives at the repository root. This checklist is a development file: i
 
 ## Implemented in the 1.0.4.0 candidate
 
-- [x] Native Kodi player; English/French localization; account-based Premium streams
+- [x] Native Kodi player; English/French/German localization; account-based Premium streams
 - [x] Cached sessions, renewal after HTTP 401/403, atomic session storage
 - [x] Portable Windows/Unix playback-state locking and atomic writes
 - [x] Legacy directory-lock compatibility retained for DI.FM updates
@@ -61,6 +61,8 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Test stop/restart and switching quickly between streams
 
 - [ ] Fullscreen setting: off by default and Kodi stays in the list on a channel start; switched on, the fullscreen view opens within a few seconds of each start, and the change applies without restarting Kodi
+
+- [ ] German: with Kodi set to German, menus, settings, dialogs and the add-on description show in German
 
 - [ ] Reconnect: while a channel plays, cut the network connection for about a minute and restore it. Playback of the same channel resumes by itself, with "Reconnecting (n/10)" notices in between, and title/cover come back
 

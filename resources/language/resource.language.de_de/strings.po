@@ -1,0 +1,191 @@
+# Kodi Media Center language file
+# Addon Name: DI.FM
+# Addon id: plugin.audio.difm
+# Addon Provider: Édouard Duliège
+# Addon German Language Provider: Jens Lehmann
+msgid ""
+msgstr ""
+"Project-Id-Version: Kodi Addons\n"
+"Report-Msgid-Bugs-To: translations@kodi.tv\n"
+"POT-Creation-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: Kodi Translation Team\n"
+"Language-Team: German (https://kodi.weblate.cloud/languages/de_de/)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "#30000"
+msgid "Account and playback"
+msgstr "Einstellungen"
+
+msgctxt "#30001"
+msgid "AudioAddict email"
+msgstr "AudioAddict E-Mail"
+
+msgctxt "#30002"
+msgid "AudioAddict password"
+msgstr "AudioAddict Kennwort"
+
+msgctxt "#30003"
+msgid "Audio quality"
+msgstr "Audioqualität"
+
+msgctxt "#30004"
+msgid "AAC-HE 64 kb/s"
+msgstr "AAC-HE 64 kb/s"
+
+msgctxt "#30005"
+msgid "AAC 128 kb/s"
+msgstr "AAC 128 kb/s"
+
+msgctxt "#30006"
+msgid "MP3 320 kb/s"
+msgstr "MP3 320 kb/s"
+
+msgctxt "#30007"
+msgid "Switch to the fullscreen view when a channel starts"
+msgstr "Vollbild bei Wiedergabe-Start"
+
+msgctxt "#30010"
+msgid "All channels"
+msgstr "Alle Kanäle"
+
+msgctxt "#30011"
+msgid "Styles"
+msgstr "Stilrichtungen"
+
+msgctxt "#30012"
+msgid "Favorites"
+msgstr "Favoriten"
+
+msgctxt "#30013"
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgctxt "#30014"
+msgid "Popular"
+msgstr "Beliebt"
+
+msgctxt "#30015"
+msgid "New"
+msgstr "Neu"
+
+
+msgctxt "#30030"
+msgid "Configure your AudioAddict email and password in the add-on settings first."
+msgstr "E-Mail und Kennwort des AudioAddict-Kontos in den Einstellungen eintragen."
+
+msgctxt "#30031"
+msgid "Unexpected error. Check kodi.log."
+msgstr "Unerwarteter Fehler. Details siehe kodi.log"
+
+msgctxt "#30034"
+msgid "Style not found."
+msgstr "Stilrichtung nicht gefunden."
+
+msgctxt "#30035"
+msgid "Section not found."
+msgstr "Bereich nicht gefunden."
+
+msgctxt "#30036"
+msgid "Missing channel identifier."
+msgstr "Kanal ID fehlt."
+
+msgctxt "#30037"
+msgid "Missing channel key."
+msgstr "Kanal Key fehlt."
+
+msgctxt "#30038"
+msgid "Unknown action."
+msgstr "Unbekannte Aktion."
+
+msgctxt "#30039"
+msgid "Unknown network."
+msgstr "Unbekanntes Netzwerk."
+
+msgctxt "#30041"
+msgid "Add to favorites"
+msgstr "Zu Favoriten hinzufügen"
+
+msgctxt "#30042"
+msgid "Remove from favorites"
+msgstr "Aus Favoriten entfernen"
+
+msgctxt "#30043"
+msgid "No favorite channels yet."
+msgstr "Keine Favoriten vorhanden."
+
+msgctxt "#30044"
+msgid "Added to favorites."
+msgstr "Zu den Favoriten hinzugefügt."
+
+msgctxt "#30045"
+msgid "Removed from favorites."
+msgstr "Aus den Favoriten entfernt."
+
+msgctxt "#30050"
+msgid "Stream interrupted. Reconnecting ({attempt}/{total})…"
+msgstr "Stream unterbrochen. Verbinde neu ({attempt}/{total})…"
+
+msgctxt "#30051"
+msgid "The connection to {channel} was lost and could not be restored after {total} attempts. Playback has been stopped. Check your internet connection or try again later."
+msgstr "Verbindung zu {channel} unterbrochen und nach {total} Versuchen abgebrochen. Wiedergabe beendet. Internetverbindung prüfen und später nochmal versuchen."
+
+msgctxt "#30100"
+msgid "AudioAddict account not configured. Open add-on settings and enter your AudioAddict email/password."
+msgstr "AudioAddict Konto nicht hinterlegt. Einstellungen öffnen und E-Mail und Kennwort des AudioAddict Kontos eintragen."
+
+msgctxt "#30101"
+msgid "Unable to contact AudioAddict while signing in."
+msgstr "AudioAddict ist bei der Anmeldung nicht erreichbar."
+
+msgctxt "#30102"
+msgid "AudioAddict temporarily rate-limited new sign-ins."
+msgstr "AudioAddict lässt vorübergehend keine neuen Anmeldungen zu."
+
+msgctxt "#30103"
+msgid "Try again in {retry} seconds."
+msgstr "In {retry} Sekunden erneut versuchen."
+
+msgctxt "#30104"
+msgid "AudioAddict sign-in failed (HTTP {code})."
+msgstr "Anmeldung bei AudioAddict fehlgeschlagen (HTTP {code})."
+
+msgctxt "#30105"
+msgid "AudioAddict returned an invalid sign-in response."
+msgstr "AudioAddict hat eine ungültige Anmeldeantwort geliefert."
+
+msgctxt "#30106"
+msgid "AudioAddict sign-in response is missing session information."
+msgstr "In der Anmeldeantwort von AudioAddict fehlen Sitzungsdaten."
+
+msgctxt "#30107"
+msgid "Unable to contact AudioAddict. Check your network connection."
+msgstr "AudioAddict ist nicht erreichbar. Netzwerkverbindung prüfen."
+
+msgctxt "#30108"
+msgid "AudioAddict API error (HTTP {code})."
+msgstr "Fehler der AudioAddict API (HTTP {code})."
+
+msgctxt "#30109"
+msgid "AudioAddict returned invalid data."
+msgstr "AudioAddict hat ungültige Daten geliefert."
+
+msgctxt "#30110"
+msgid "Unable to retrieve the stream playlist."
+msgstr "Die Stream-Playlist konnte nicht geladen werden."
+
+msgctxt "#30111"
+msgid "Stream playlist error (HTTP {code})."
+msgstr "Fehler der Stream-Playlist (HTTP {code})."
+
+msgctxt "#30112"
+msgid "The service did not return any streaming server."
+msgstr "Der Dienst hat keinen Streaming-Server geliefert."
+
+msgctxt "#30113"
+msgid "AudioAddict did not accept the email or password. Check them in the add-on settings."
+msgstr "AudioAddict hat E-Mail oder Kennwort nicht akzeptiert. Bitte das Konto in den Einstellungen prüfen."

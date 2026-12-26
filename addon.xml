@@ -10,16 +10,20 @@
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">Unofficial DI.FM and AudioAddict network client for Kodi</summary>
     <summary lang="fr_FR">Client non officiel pour DI.FM et le réseau AudioAddict</summary>
+    <summary lang="de_DE">Inoffizieller Client für DI.FM und das AudioAddict-Netzwerk</summary>
     <description lang="en_GB">Listen to DI.FM and the other AudioAddict networks (RadioTunes, ROCKRADIO, JAZZRADIO, ClassicalRadio, ZenRadio) with your AudioAddict account. Browse all channels, styles, popular and new channels, synchronize favorites, select Premium audio quality, and use Kodi's native player controls.</description>
     <description lang="fr_FR">Écoutez DI.FM et les autres réseaux AudioAddict (RadioTunes, ROCKRADIO, JAZZRADIO, ClassicalRadio, ZenRadio) avec votre compte AudioAddict. Parcourez toutes les chaînes, les styles, les chaînes populaires et nouvelles, synchronisez vos favoris, choisissez la qualité audio Premium et utilisez les contrôles natifs de Kodi.</description>
+    <description lang="de_DE">DI.FM und die anderen AudioAddict-Netzwerke (RadioTunes, ROCKRADIO, JAZZRADIO, ClassicalRadio, ZenRadio) mit dem eigenen AudioAddict-Konto hören. Alle Kanäle, Stilrichtungen, beliebte und neue Kanäle durchsuchen, Favoriten synchronisieren, die Premium-Audioqualität wählen und Kodis eigene Player-Steuerung nutzen.</description>
     <disclaimer lang="en_GB">Unofficial community add-on. Requires a valid AudioAddict/DI.FM account. Not affiliated with, endorsed by, or supported by DI.FM or AudioAddict.</disclaimer>
     <disclaimer lang="fr_FR">Extension communautaire non officielle. Nécessite un compte AudioAddict/DI.FM valide. Sans affiliation avec DI.FM ou AudioAddict, et non approuvée ni prise en charge par eux.</disclaimer>
+    <disclaimer lang="de_DE">Inoffizielles Community-Add-on. Erfordert ein gültiges AudioAddict-/DI.FM-Konto. Steht in keiner Verbindung zu DI.FM oder AudioAddict und wird von ihnen weder empfohlen noch unterstützt.</disclaimer>
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
     <source>https://github.com/edouardduliege/kodi-addon-difm</source>    
     <website>https://www.di.fm/</website>
     <news>Version 1.0.4.0
 - New setting: switch to the fullscreen view when a channel starts.
+- German translation.
 
 Version 1.0.3.3
 - A stream that ends by itself is reconnected on the same channel, up to 10 attempts.

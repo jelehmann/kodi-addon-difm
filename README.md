@@ -20,7 +20,7 @@ native player:
 - channel artwork exposed as Kodi fanart; during playback the fullscreen
   background shows the current track cover, centred between colour
   gradients derived from the cover
-- English and French localisation
+- English, French and German localisation
 - no custom player UI
 
 The channel directory of a network is fetched from AudioAddict when one of its
@@ -115,6 +115,7 @@ The add-on relies on AudioAddict endpoints that are not supported as a public AP
 - New setting "Switch to the fullscreen view when a channel starts"
   (off by default). When on, Kodi shows the fullscreen music view as soon
   as a channel plays, however it was started.
+- German translation of the add-on and of its description.
 
 ### 1.0.3.3
 
