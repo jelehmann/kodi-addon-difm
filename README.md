@@ -1,4 +1,4 @@
-# DI.FM for Kodi — v1.0.3.3
+# DI.FM for Kodi — v1.0.4.0
 
 Unofficial community DI.FM / AudioAddict music add-on for Kodi. Besides DI.FM
 it covers the other AudioAddict networks: RadioTunes, ROCKRADIO, JAZZRADIO,
@@ -109,6 +109,12 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.4.0
+
+- New setting "Switch to the fullscreen view when a channel starts"
+  (off by default). When on, Kodi shows the fullscreen music view as soon
+  as a channel plays, however it was started.
 
 ### 1.0.3.3
 

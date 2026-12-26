@@ -44,6 +44,10 @@ msgctxt "#30006"
 msgid "MP3 320 kb/s"
 msgstr ""
 
+msgctxt "#30007"
+msgid "Switch to the fullscreen view when a channel starts"
+msgstr ""
+
 msgctxt "#30010"
 msgid "All channels"
 msgstr ""

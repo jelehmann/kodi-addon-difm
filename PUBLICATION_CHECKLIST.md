@@ -1,8 +1,8 @@
-# Kodi publication checklist — DI.FM 1.0.3.2
+# Kodi publication checklist — DI.FM 1.0.4.0
 
 The add-on lives at the repository root. This checklist is a development file: it is marked `export-ignore` in `.gitattributes` and is left out of the package built with `git archive`.
 
-## Implemented in the 1.0.3.2 candidate
+## Implemented in the 1.0.4.0 candidate
 
 - [x] Native Kodi player; English/French localization; account-based Premium streams
 - [x] Cached sessions, renewal after HTTP 401/403, atomic session storage
@@ -14,7 +14,7 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Favorite channel IDs normalized as strings
 - [x] Non-blocking playback startup, metadata fetched at start and at track end, stream fallback
 - [x] No bundled Python bytecode or source-repository development files in the exported Kodi package
-- [x] `addon.xml` set to 1.0.3.2
+- [x] `addon.xml` set to 1.0.4.0
 - [x] Quality options labelled by codec; stored values unchanged
 - [x] Clear wrong-password message; malformed API data handled
 - [x] Catalogue cache (5 min), confirmed stream host reused without probing
@@ -22,8 +22,11 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Cover images limited by file signature, format and pixel count before decoding
 - [x] Fullscreen background uses the track cover with adaptive gradient sides
 - [x] Sign-in uses API client credentials accepted by `member_sessions`
+- [x] Stream that ends by itself is reconnected on the same channel; gives up with a dialog after 10 failed attempts
+- [x] Other channels of the add-on removed from Kodi's music queue once a channel plays
+- [x] Setting to switch to the fullscreen view when a channel starts (off by default)
 
-## Before submitting 1.0.3.2 to Kodi
+## Before submitting 1.0.4.0 to Kodi
 
 - [x] Before testing, switch on debug logging in Kodi: Settings → System → Logging → "Enable debug logging" (the Settings level must be "Advanced" or "Expert" for the Logging section to show). The add-on logs at debug level only, so without it `kodi.log` contains none of its `[plugin.audio.difm]` lines. Switch it off again afterwards.
 
@@ -56,6 +59,16 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Test add/remove favorites and context-menu status
 
 - [x] Test stop/restart and switching quickly between streams
+
+- [ ] Fullscreen setting: off by default and Kodi stays in the list on a channel start; switched on, the fullscreen view opens within a few seconds of each start, and the change applies without restarting Kodi
+
+- [ ] Reconnect: while a channel plays, cut the network connection for about a minute and restore it. Playback of the same channel resumes by itself, with "Reconnecting (n/10)" notices in between, and title/cover come back
+
+- [ ] Reconnect gives up: cut the connection and leave it off. After 10 attempts (about four minutes) a dialog says that playback was stopped, and no further attempt follows
+
+- [ ] Reconnect respects the user: stopping a channel does not restart it; starting another channel during the attempts ends them
+
+- [ ] After a channel start the log shows `Removed n queued channel(s)`, and no `playing stream mismatch` line repeats every 15 s
 
 - [x] Check `kodi.log` for unexpected errors: no `error` lines naming `plugin.audio.difm`, no Python traceback, and read the `[plugin.audio.difm]` debug lines for mismatches, fallbacks and rejected stream probes
 

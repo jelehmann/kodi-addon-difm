@@ -56,6 +56,7 @@ CONFIRM_RECHECK = 5
 
 ADDON_ID = "plugin.audio.difm"
 PLUGIN_BASE = f"plugin://{ADDON_ID}/"
+FULLSCREEN_WINDOW = "ActivateWindow(visualisation)"
 
 # Reconnecting after a stream ended by itself. An attempt fails if no server
 # answers, if Kodi does not start the stream within RECONNECT_START_TIMEOUT,
@@ -452,11 +453,17 @@ def poll(player, clients, confirmed, session):
     instance_id = state.get("playback_instance_id")
     session["instance"] = instance_id
     if instance_id and session.get("queue_cleared") != instance_id:
+        # Once per playback, as soon as it is seen running.
         session["queue_cleared"] = instance_id
         try:
             _drop_queued_channels(state)
         except Exception as exc:
             _log(f"unable to clear the queue: {exc!r}")
+        # A reconnect is not a start by the user: it returns to the
+        # fullscreen view only if the channel was shown there before.
+        if not state.get("reconnected") and _fullscreen_on_play():
+            _log("Switching to the fullscreen view")
+            xbmc.executebuiltin(FULLSCREEN_WINDOW)
 
     _confirm_start(player, network, state, confirmed)
 
@@ -554,7 +561,7 @@ class Reconnector:
                 job["gone_at"] = None
                 job["saw_drop"] = job["saw_stop"] = False
                 if job["fullscreen"]:
-                    xbmc.executebuiltin("ActivateWindow(visualisation)")
+                    xbmc.executebuiltin(FULLSCREEN_WINDOW)
             elif (
                 job["saw_drop"]
                 or job["saw_stop"]
@@ -613,6 +620,7 @@ class Reconnector:
             channel,
             {
                 "playback_instance_id": instance_id,
+                "reconnected": True,
                 "stream_url": stream_url,
                 "track_id": None,
                 "track_details_loaded": False,
@@ -643,6 +651,11 @@ class Reconnector:
 
 def _t(string_id):
     return xbmcaddon.Addon(ADDON_ID).getLocalizedString(string_id)
+
+
+def _fullscreen_on_play():
+    """The user's setting, read afresh so that a change applies at once."""
+    return xbmcaddon.Addon(ADDON_ID).getSetting("fullscreen_on_play") == "true"
 
 
 def _heading(state):

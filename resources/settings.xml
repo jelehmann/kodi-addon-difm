@@ -40,6 +40,12 @@
           </constraints>
           <control type="spinner" format="string"/>
         </setting>
+
+        <setting id="fullscreen_on_play" type="boolean" label="30007">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
       </group>
     </category>
   </section>
