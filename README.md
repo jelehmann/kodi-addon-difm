@@ -1,4 +1,4 @@
-# DI.FM for Kodi — v1.0.4.0
+# DI.FM for Kodi — v1.0.4.2
 
 Unofficial community DI.FM / AudioAddict music add-on for Kodi. Besides DI.FM
 it covers the other AudioAddict networks: RadioTunes, ROCKRADIO, JAZZRADIO,
@@ -20,6 +20,7 @@ native player:
 - channel artwork exposed as Kodi fanart; during playback the fullscreen
   background shows the current track cover, centred between colour
   gradients derived from the cover
+- sleep timer: stops playback after a time chosen in 5-minute steps
 - English, French and German localisation
 - no custom player UI
 
@@ -91,7 +92,6 @@ interrupt/restart an already playing stream when the quality setting changes.
 - apply a quality change without manually stopping/restarting playback
 - optional interactive DI.FM functions (Like / Dislike / Next) only if there
   is enough user value to justify the additional Kodi UI complexity
-- sleep timer
 - improved behaviour/recovery after a temporary network loss
 
 ## Publication status
@@ -109,6 +109,31 @@ This is an unofficial community add-on. It is not affiliated with, endorsed by, 
 The add-on relies on AudioAddict endpoints that are not supported as a public API and may therefore change without notice.
 
 ## Changelog
+
+### 1.0.4.2
+
+- New switch "Show countdown in fullscreen" in the sleep timer dialog: turns
+  the countdown in the fullscreen music view off or on (on by default). It
+  applies at once and is remembered.
+
+### 1.0.4.1
+
+- Sleep timer: the new entry "Sleep Timer" above "Settings" opens a dialog
+  with a stepper in 5-minute steps (up to 12 hours). Each step starts the
+  timer at once with the duration shown, the running countdown is displayed
+  as HH:MM:SS, and "Clear Sleep Timer" switches it off. When the time is
+  up, the add-on's playback stops. The timer does not survive a Kodi
+  restart. The dialog can also be opened from anywhere, for example from
+  a key mapped in a keymap, with
+  `RunPlugin(plugin://plugin.audio.difm/?action=sleep_timer)`.
+- While a sleep timer runs, the fullscreen music view shows the remaining
+  time as HH:MM at the top left, one line below the skin's header. It uses
+  a monospaced font if the skin has one, otherwise a small standard font.
+- Fixed: "Switch to the fullscreen view when a channel starts" had no
+  effect. The switch was requested while Kodi's busy dialog of the start
+  was still open, and Kodi refuses to change windows then. It now waits for
+  the dialog to close and retries until the fullscreen view shows (for up
+  to 15 seconds).
 
 ### 1.0.4.0
 

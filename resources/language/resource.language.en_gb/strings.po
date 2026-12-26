@@ -135,6 +135,42 @@ msgctxt "#30051"
 msgid "The connection to {channel} was lost and could not be restored after {total} attempts. Playback has been stopped. Check your internet connection or try again later."
 msgstr ""
 
+msgctxt "#30060"
+msgid "Sleep Timer"
+msgstr ""
+
+msgctxt "#30061"
+msgid "Clear Sleep Timer"
+msgstr ""
+
+msgctxt "#30062"
+msgid "Off"
+msgstr ""
+
+msgctxt "#30063"
+msgid "{minutes} min"
+msgstr ""
+
+msgctxt "#30064"
+msgid "Close"
+msgstr ""
+
+msgctxt "#30065"
+msgid "Playback stops in"
+msgstr ""
+
+msgctxt "#30066"
+msgid "Show countdown in fullscreen"
+msgstr ""
+
+msgctxt "#30067"
+msgid "On"
+msgstr ""
+
+msgctxt "#30068"
+msgid "Off"
+msgstr ""
+
 msgctxt "#30100"
 msgid "AudioAddict account not configured. Open add-on settings and enter your AudioAddict email/password."
 msgstr ""

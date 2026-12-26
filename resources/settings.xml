@@ -46,6 +46,14 @@
           <default>false</default>
           <control type="toggle"/>
         </setting>
+
+        <!-- Switched in the sleep timer dialog, not in the settings. -->
+        <setting id="sleep_countdown_fullscreen" type="boolean" label="30066">
+          <level>0</level>
+          <default>true</default>
+          <visible>false</visible>
+          <control type="toggle"/>
+        </setting>
       </group>
     </category>
   </section>

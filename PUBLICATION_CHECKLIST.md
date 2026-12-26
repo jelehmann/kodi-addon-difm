@@ -1,8 +1,8 @@
-# Kodi publication checklist — DI.FM 1.0.4.0
+# Kodi publication checklist — DI.FM 1.0.4.2
 
 The add-on lives at the repository root. This checklist is a development file: it is marked `export-ignore` in `.gitattributes` and is left out of the package built with `git archive`.
 
-## Implemented in the 1.0.4.0 candidate
+## Implemented in the 1.0.4.2 candidate
 
 - [x] Native Kodi player; English/French/German localization; account-based Premium streams
 - [x] Cached sessions, renewal after HTTP 401/403, atomic session storage
@@ -14,7 +14,7 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Favorite channel IDs normalized as strings
 - [x] Non-blocking playback startup, metadata fetched at start and at track end, stream fallback
 - [x] No bundled Python bytecode or source-repository development files in the exported Kodi package
-- [x] `addon.xml` set to 1.0.4.0
+- [x] `addon.xml` set to 1.0.4.2
 - [x] Quality options labelled by codec; stored values unchanged
 - [x] Clear wrong-password message; malformed API data handled
 - [x] Catalogue cache (5 min), confirmed stream host reused without probing
@@ -25,8 +25,9 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [x] Stream that ends by itself is reconnected on the same channel; gives up with a dialog after 10 failed attempts
 - [x] Other channels of the add-on removed from Kodi's music queue once a channel plays
 - [x] Setting to switch to the fullscreen view when a channel starts (off by default)
+- [x] Sleep timer: menu entry above Settings, dialog with countdown, 5-minute stepper and clear button; the service stops the add-on's playback and shows the countdown in the fullscreen view
 
-## Before submitting 1.0.4.0 to Kodi
+## Before submitting 1.0.4.2 to Kodi
 
 - [x] Before testing, switch on debug logging in Kodi: Settings → System → Logging → "Enable debug logging" (the Settings level must be "Advanced" or "Expert" for the Logging section to show). The add-on logs at debug level only, so without it `kodi.log` contains none of its `[plugin.audio.difm]` lines. Switch it off again afterwards.
 
@@ -60,6 +61,10 @@ The add-on lives at the repository root. This checklist is a development file: i
 
 - [x] Test stop/restart and switching quickly between streams
 
+- [ ] Sleep timer dialog: "Sleep Timer" shows above "Settings"; the dialog looks right on the target skins (texts fit, focus visible), `+`/`-` change the time in 5-minute steps and the countdown starts at once and runs as HH:MM:SS; "Clear Sleep Timer" shows "Off"; Back and "Close" close it and a running timer is shown again on reopening
+- [ ] Sleep timer in fullscreen: while a timer runs, HH:MM shows at the top left one line below the skin's header, counts down by the minute, is still there after leaving and re-entering fullscreen, and disappears when the timer ends or is cleared; Kodi stays stable when fullscreen is opened and closed repeatedly
+- [ ] Sleep timer switch: "Show countdown in fullscreen" in the dialog shows On/Off, is remembered after closing the dialog and after a Kodi restart, and switched off the countdown disappears from the fullscreen view within a second while the timer keeps running
+- [ ] Sleep timer end: playback stops when the countdown reaches zero and is not reconnected; nothing else that plays (video, local music) is stopped
 - [ ] Fullscreen setting: off by default and Kodi stays in the list on a channel start; switched on, the fullscreen view opens within a few seconds of each start, and the change applies without restarting Kodi
 
 - [ ] German: with Kodi set to German, menus, settings, dialogs and the add-on description show in German
@@ -86,6 +91,6 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [ ] End-to-end stream redirect / `getPlayingFile()` tests
 - [ ] Temporary network outage/recovery tests
 - [ ] Dynamic changes of credentials while service is active (not necessary for V1)
-- [ ] Optional V2 features: interactive controls, sleep timer, track-level progress
+- [ ] Optional V2 features: interactive controls, track-level progress
 
 

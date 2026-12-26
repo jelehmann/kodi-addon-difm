@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.audio.difm" name="DI.FM" version="1.0.4.0" provider-name="Édouard Duliège">
+<addon id="plugin.audio.difm" name="DI.FM" version="1.0.4.2" provider-name="Édouard Duliège">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="script.module.requests" version="2.22.0"/>
@@ -21,7 +21,14 @@
     <license>GPL-3.0-or-later</license>
     <source>https://github.com/edouardduliege/kodi-addon-difm</source>    
     <website>https://www.di.fm/</website>
-    <news>Version 1.0.4.0
+    <news>Version 1.0.4.2
+- Sleep timer dialog: switch to show or hide the countdown in the fullscreen view.
+
+Version 1.0.4.1
+- Sleep timer in the add-on menu: stops playback after a chosen time; countdown shown in the fullscreen view.
+- Fixed: the fullscreen setting had no effect because Kodi refused the switch while the channel was still loading.
+
+Version 1.0.4.0
 - New setting: switch to the fullscreen view when a channel starts.
 - German translation.
 

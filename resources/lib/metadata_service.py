@@ -31,6 +31,7 @@ from resources.lib.client import (
     AudioAddictError,
     network_name,
 )
+from resources.lib import sleep_timer
 from resources.lib.helpers import image_url, music_listitem
 from resources.lib.state import (
     confirm_stream_host,
@@ -57,6 +58,8 @@ CONFIRM_RECHECK = 5
 ADDON_ID = "plugin.audio.difm"
 PLUGIN_BASE = f"plugin://{ADDON_ID}/"
 FULLSCREEN_WINDOW = "ActivateWindow(visualisation)"
+# How long after a channel start the switch to the fullscreen view is retried.
+FULLSCREEN_WAIT = 15
 
 # Reconnecting after a stream ended by itself. An attempt fails if no server
 # answers, if Kodi does not start the stream within RECONNECT_START_TIMEOUT,
@@ -461,9 +464,12 @@ def poll(player, clients, confirmed, session):
             _log(f"unable to clear the queue: {exc!r}")
         # A reconnect is not a start by the user: it returns to the
         # fullscreen view only if the channel was shown there before.
+        # The switch itself is left to _open_fullscreen(): right now Kodi's
+        # busy dialog of the start is usually still open, and Kodi refuses
+        # to change windows while a modal dialog is.
         if not state.get("reconnected") and _fullscreen_on_play():
-            _log("Switching to the fullscreen view")
-            xbmc.executebuiltin(FULLSCREEN_WINDOW)
+            session["fullscreen_for"] = instance_id
+            session["fullscreen_until"] = time.time() + FULLSCREEN_WAIT
 
     _confirm_start(player, network, state, confirmed)
 
@@ -476,6 +482,31 @@ def poll(player, clients, confirmed, session):
     if delay is not None and confirmed.get("instance") != state.get("playback_instance_id"):
         delay = min(delay, CONFIRM_RECHECK)
     return delay
+
+
+def _open_fullscreen(session, now, playing_file):
+    """Carry out a pending switch to the fullscreen view.
+
+    Called every tick. Kodi refuses to change windows while a modal dialog
+    is open, so the switch waits for that to close and is repeated until
+    the fullscreen view is really showing, for FULLSCREEN_WAIT seconds at
+    most. It is dropped when the playback is no longer the one it was meant
+    for.
+    """
+    if not session.get("fullscreen_for"):
+        return
+    if (
+        playing_file is None
+        or session["instance"] != session["fullscreen_for"]
+        or now > session["fullscreen_until"]
+        or xbmc.getCondVisibility("Window.IsActive(visualisation)")
+    ):
+        session["fullscreen_for"] = None
+        return
+    if xbmc.getCondVisibility("System.HasActiveModalDialog"):
+        return
+    _log("Switching to the fullscreen view")
+    xbmc.executebuiltin(FULLSCREEN_WINDOW)
 
 
 class Reconnector:
@@ -515,6 +546,10 @@ class Reconnector:
             "fullscreen": fullscreen,
         }
         _log("Stream ended by itself; reconnecting to the same channel")
+
+    def cancel(self, why):
+        if self.job is not None:
+            self._cancel(why)
 
     def _cancel(self, why):
         _log(f"Reconnect abandoned: {why}")
@@ -700,6 +735,7 @@ def main():
         "dropped_at": 0.0,
     }
     reconnector = Reconnector(player, clients)
+    countdown = sleep_timer.FullscreenCountdown()
     next_poll = 0.0
     fast_until = 0.0
     last_file = None
@@ -728,6 +764,24 @@ def main():
                 # Whether this is ours is for the next poll to find out.
                 session["instance"] = None
 
+        if sleep_timer.due(now):
+            sleep_timer.clear()
+            # Only the add-on's own playback is stopped. The stop arrives as
+            # onPlayBackStopped, which is never reconnected; a reconnect
+            # still under way is dropped as well.
+            reconnector.cancel("sleep timer ran out")
+            session["instance"] = None
+            session["dropped_at"] = 0.0
+            if is_stored_playback(playing_file, load_state()):
+                _log("Sleep timer ran out; stopping playback")
+                player.stop()
+            else:
+                _log("Sleep timer ran out; nothing of ours is playing")
+        try:
+            countdown.update(now)
+        except Exception as exc:
+            _log(f"sleep timer countdown error: {exc!r}")
+
         try:
             if reconnector.active:
                 # The job consumes the callbacks itself. Once it is over,
@@ -755,6 +809,11 @@ def main():
         except Exception as exc:
             _log(f"reconnect error: {exc!r}")
 
+        try:
+            _open_fullscreen(session, now, playing_file)
+        except Exception as exc:
+            _log(f"fullscreen switch error: {exc!r}")
+
         if player.started:
             player.started = False
             next_poll = 0.0
@@ -776,3 +835,10 @@ def main():
         else:
             fast_until = 0.0
         next_poll = time.time() + delay
+
+    # Kodi is closing or the add-on is being updated: do not leave a
+    # countdown behind that nobody updates any more.
+    try:
+        countdown.update(off=True)
+    except Exception as exc:
+        _log(f"sleep timer countdown error: {exc!r}")

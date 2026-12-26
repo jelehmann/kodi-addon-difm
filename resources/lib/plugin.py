@@ -135,9 +135,10 @@ def finish(content=None):
 
 
 def root(client):
-    """Top level: one folder per AudioAddict network, then the settings."""
+    """Top level: a folder per AudioAddict network, the sleep timer, the settings."""
     for network in client.networks():
         add_folder(network["name"], "network", network=network["key"])
+    add_action(t(30060), "sleep_timer")
     add_action(t(30013), "settings")
     finish()
 
@@ -331,6 +332,14 @@ def run():
             # A plain action item: nothing is listed, so the user stays in
             # the menu they came from instead of landing in an empty folder.
             ADDON.openSettings()
+            return
+
+        if action == "sleep_timer":
+            # Also a plain action item. Imported here because only this
+            # action needs it.
+            from resources.lib.sleep_timer import show_dialog
+
+            show_dialog()
             return
 
         if action == "noop":
