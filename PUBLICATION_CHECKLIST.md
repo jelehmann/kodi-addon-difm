@@ -61,11 +61,15 @@ The add-on lives at the repository root. This checklist is a development file: i
 
 - [x] Test stop/restart and switching quickly between streams
 
-- [ ] Sleep timer dialog: "Sleep Timer" shows above "Settings"; the dialog looks right on the target skins (texts fit, focus visible), `+`/`-` change the time in 5-minute steps and the countdown starts at once and runs as HH:MM:SS; "Clear Sleep Timer" shows "Off"; Back and "Close" close it and a running timer is shown again on reopening
-- [ ] Sleep timer in fullscreen: while a timer runs, HH:MM shows at the top left one line below the skin's header, counts down by the minute, is still there after leaving and re-entering fullscreen, and disappears when the timer ends or is cleared; Kodi stays stable when fullscreen is opened and closed repeatedly
-- [ ] Sleep timer switch: "Show countdown in fullscreen" in the dialog shows On/Off, is remembered after closing the dialog and after a Kodi restart, and switched off the countdown disappears from the fullscreen view within a second while the timer keeps running
-- [ ] Sleep timer end: playback stops when the countdown reaches zero and is not reconnected; nothing else that plays (video, local music) is stopped
-- [ ] Fullscreen setting: off by default and Kodi stays in the list on a channel start; switched on, the fullscreen view opens within a few seconds of each start, and the change applies without restarting Kodi
+- [x] Sleep timer dialog: "Sleep Timer" shows above "Settings"; the dialog looks right on the target skins (texts fit, focus visible), `+`/`-` change the time in 5-minute steps and the countdown starts at once and runs as HH:MM:SS; "Clear Sleep Timer" shows "Off"; Back and "Close" close it and a running timer is shown again on reopening
+
+- [x] Sleep timer in fullscreen: while a timer runs, HH:MM shows at the top left one line below the skin's header, counts down by the minute, is still there after leaving and re-entering fullscreen, and disappears when the timer ends or is cleared; Kodi stays stable when fullscreen is opened and closed repeatedly
+
+- [x] Sleep timer switch: "Show countdown in fullscreen" in the dialog shows On/Off, is remembered after closing the dialog and after a Kodi restart, and switched off the countdown disappears from the fullscreen view within a second while the timer keeps running
+
+- [x] Sleep timer end: playback stops when the countdown reaches zero and is not reconnected; nothing else that plays (video, local music) is stopped
+
+- [x] Fullscreen setting: off by default and Kodi stays in the list on a channel start; switched on, the fullscreen view opens within a few seconds of each start, and the change applies without restarting Kodi
 
 - [ ] German: with Kodi set to German, menus, settings, dialogs and the add-on description show in German
 
@@ -92,5 +96,3 @@ The add-on lives at the repository root. This checklist is a development file: i
 - [ ] Temporary network outage/recovery tests
 - [ ] Dynamic changes of credentials while service is active (not necessary for V1)
 - [ ] Optional V2 features: interactive controls, track-level progress
-
-
